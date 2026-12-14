@@ -16,9 +16,9 @@ const cajaOracion = (s: string) => {
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
 
-/** Portada v3 «calma»: una idea por sección, tres secciones visuales y
- *  todo el detalle (mapa de calor, proyectos, explorador) tras «Ver
- *  detalle». Mismos datos y cifras de la v2; solo cambia el respiro. */
+/** Portada v5 (orden de Angel): primero los filtros del explorador,
+ *  abiertos y visibles; después los hallazgos con gráficos. «Ver
+ *  detalle» solo para lo pesado (mapa de calor, proyectos largos). */
 export default async function Observatorio({ searchParams }:
   { searchParams: Promise<Record<string, string | undefined>> }) {
   const q = await searchParams;
@@ -43,7 +43,7 @@ export default async function Observatorio({ searchParams }:
     .sort((a, b) => b.saldo - a.saldo).slice(0, 5);
   const saldoTopProyectos = topProyectos2025.reduce((s, x) => s + x.saldo, 0);
 
-  // Explorador (detalle, al final y tras «Ver detalle»)
+  // Explorador: primero en la portada, filtros abiertos (v5)
   const anio = q.anio ? Number(q.anio) : undefined;
   const municipalidad = q.municipalidad || null;
   const tipo = q.tipo || null;
@@ -69,138 +69,17 @@ export default async function Observatorio({ searchParams }:
       <h1>La municipalidad típica ejecuta más que la provincia. El saldo vive en pocos distritos.</h1>
       <p className="bajada">
         Ejecución vial de las 27 municipalidades distritales de Huancayo.
-        Tres cifras resumen el periodo; el detalle está al final, sin apuro.
+        Primero explore los datos con los filtros; después, los hallazgos del periodo en gráficos.
       </p>
-      <div className="cifras-hero">
-        <div>
-          <div className="cifra-grande">{porcentaje(ultimo.porcentaje)}</div>
-          <p>ejecutó la provincia en 2025, tras {porcentaje(agregadoAnio[0].agg.porcentaje)} en
-            2023 y {porcentaje(agregadoAnio[1].agg.porcentaje)} en 2024</p>
-        </div>
-        <div>
-          <div className="cifra-grande">{porcentaje(mediana2025)}</div>
-          <p>ejecutó la municipalidad mediana en 2025: el distrito típico
-            va mejor que el promedio provincial</p>
-        </div>
-        <div>
-          <div className="cifra-grande">{millones(ultimo.saldo)}</div>
-          <p>quedaron sin devengar en 2025, y el{" "}
-            {conc2025.topParticipacion.toFixed(1).replace(".", ",")} % está en
-            solo cinco municipalidades</p>
-        </div>
-      </div>
     </div>
 
-    <section className="historia" id="saldo">
-      <p className="pregunta">¿Dónde quedó el saldo?</p>
-      <h2>Cinco distritos concentran la mayor parte</h2>
-      <p className="afirmacion">
-        El saldo no está repartido: cada año, tres distritos reúnen casi
-        la mitad o más. Por eso unos pocos presupuestos grandes arrastran
-        la cifra provincial.
-      </p>
-      {ANIOS.map((y) => {
-        const c = concentracionSaldo(filas, y, 3);
-        return <BarraConcentracion key={y} anio={y} segmentos={c.segmentos}
-          saldoTotal={c.saldoTotal} />;
-      })}
-      <p className="no-significa">
-        Qué no significa: un saldo alto no prueba mala gestión; el PIM puede
-        crecer tarde en el año (en 2023 fue 15,9 veces el PIA).
-      </p>
-    </section>
-
-    <section className="historia" id="distritos">
-      <p className="pregunta">¿Qué municipalidad ejecutó qué?</p>
-      <h2>La mayoría sube en 2025; unos pocos se desploman</h2>
-      <p className="afirmacion">
-        Cada línea tenue es un distrito. Solo se nombran los casos extremos:
-        la recuperación completa, el desplome a cero y el que quedó atrás.
-      </p>
-      <SlopeChart filas={matriz} agregado={serieAgregada} medianaSerie={serieMediana} />
-      <p className="no-significa">
-        Qué no significa: un 100 % con presupuesto pequeño no pesa igual que
-        un 80 % con presupuesto grande.
-      </p>
-      <details className="detalle">
-        <summary>Ver detalle: los 27 distritos año por año</summary>
-        <p className="detalle-nota">
-          Ordenados por saldo acumulado del periodo. «s/r» es sin registros
-          elegibles ese año, distinto de ejecutar 0 %. La última columna
-          muestra la escala del presupuesto de cada distrito.
-        </p>
-        <MapaCalor filas={matriz} />
-      </details>
-    </section>
-
-    <section className="historia" id="vias">
-      <p className="pregunta">¿Urbana o vecinal?</p>
-      <h2>Lo vecinal se ejecuta mejor; lo urbano concentra el dinero</h2>
-      <p className="afirmacion">
-        En 2025 las vías vecinales ejecutaron {porcentaje(vecinal[2].agg.porcentaje)} y
-        las urbanas {porcentaje(urbana[2].agg.porcentaje)}, pero el{" "}
-        {((100 * urbana[2].agg.pim) / ultimo.pim).toFixed(1).replace(".", ",")} %
-        del presupuesto fue urbano: el saldo sigue siendo casi todo urbano.
-      </p>
-      <div className="cifras-hero dos">
-        <div>
-          <div className="cifra-grande">{porcentaje(vecinal[2].agg.porcentaje)}</div>
-          <p>vías vecinales en 2025 · saldo {millones(vecinal[2].agg.saldo)}</p>
-        </div>
-        <div>
-          <div className="cifra-grande">{porcentaje(urbana[2].agg.porcentaje)}</div>
-          <p>vías urbanas en 2025 · saldo {millones(urbana[2].agg.saldo)}</p>
-        </div>
-      </div>
-      <details className="detalle">
-        <summary>Ver detalle: tabla por tipo de vía y los cinco proyectos del saldo 2025</summary>
-        <div className="envoltura-tabla"><table>
-          <caption className="solo-lectores">Ejecución por tipo de vía y año</caption>
-          <thead><tr><th scope="col">Año</th><th scope="col">Tipo de vía</th>
-            <th scope="col" className="num">PIM</th>
-            <th scope="col" className="num">Devengado</th>
-            <th scope="col" className="num">% ejecución</th>
-            <th scope="col" className="num">Saldo</th></tr></thead>
-          <tbody>
-            {ANIOS.flatMap((y, i) => [
-              { y, tipo: "urbana", agg: urbana[i].agg },
-              { y, tipo: "vecinal", agg: vecinal[i].agg },
-            ]).map(({ y, tipo: t, agg }) => (
-              <tr key={`${y}-${t}`}><td>{y}</td>
-                <td><span className={`etiqueta ${t}`}>{t}</span></td>
-                <td className="num">{soles(agg.pim)}</td>
-                <td className="num">{soles(agg.devengado)}</td>
-                <td className="num">{porcentaje(agg.porcentaje)}
-                  <BarraSegmentada valor={agg.porcentaje} /></td>
-                <td className="num">{soles(agg.saldo)}</td></tr>
-            ))}
-          </tbody>
-        </table></div>
-        <h3 className="detalle-titulo">
-          Cinco proyectos reúnen {millones(saldoTopProyectos)} del saldo 2025
-          ({((100 * saldoTopProyectos) / ultimo.saldo).toFixed(1).replace(".", ",")} %)
-        </h3>
-        <div className="destacados">
-          {topProyectos2025.map(({ f, saldo }) => (
-            <article className="destacado" key={f.cui}>
-              <div className="saldo-cifra">{millones(saldo)}</div>
-              <p>saldo por devengar en 2025 · ejecutó{" "}
-                {porcentaje(agregar([f]).porcentaje)} de {soles(f.pim)}</p>
-              <h3>{cajaOracion(f.nombreProyecto)}</h3>
-              <p>{f.municipalidad} · vía {f.tipoVia} ·{" "}
-                <Link className="cui" href={`/proyecto/${f.cui}`}>CUI {f.cui}</Link></p>
-            </article>
-          ))}
-        </div>
-      </details>
-    </section>
-
     <section className="historia" id="explorador">
-      <p className="pregunta">Explorar cifras exactas</p>
-      <h2>El explorador, cuando lo necesite</h2>
+      <p className="pregunta">Primero, los datos</p>
+      <h2>Explora los datos</h2>
       <p className="afirmacion">
-        Filtros por año, municipalidad, tipo de vía y CUI, con ranking por
-        saldo. O pregúntele a la base en lenguaje natural en la{" "}
+        Filtre por año, municipalidad, tipo de vía y CUI y vea al instante
+        las cifras y el ranking por saldo. O pregúntele a la base en lenguaje
+        natural en la{" "}
         <Link href="/consulta">consulta asistida</Link>: la IA solo interpreta
         la pregunta y la cifra sale de consultas predefinidas, con su fuente.
       </p>
@@ -210,8 +89,6 @@ export default async function Observatorio({ searchParams }:
           año × CUI. <Link href="/#explorador">Limpiar filtros</Link>
         </p>
       )}
-      <details className="detalle" open={hayFiltro || undefined}>
-        <summary>Ver detalle: filtros, ranking por saldo y proyectos</summary>
         <div className="herramienta">
           <form className="filtros" method="get" action="/#explorador"
             aria-label="Filtros del explorador">
@@ -315,6 +192,132 @@ export default async function Observatorio({ searchParams }:
               Ajuste los filtros o limpie la búsqueda para ver todo el periodo.</div>
           )}
         </details>
+    </section>
+
+    <section className="historia" id="resumen">
+      <p className="pregunta">El periodo en tres cifras</p>
+      <h2>Lo esencial de 2023–2025</h2>
+      <div className="cifras-hero">
+        <div>
+          <div className="cifra-grande">{porcentaje(ultimo.porcentaje)}</div>
+          <p>ejecutó la provincia en 2025, tras {porcentaje(agregadoAnio[0].agg.porcentaje)} en
+            2023 y {porcentaje(agregadoAnio[1].agg.porcentaje)} en 2024</p>
+        </div>
+        <div>
+          <div className="cifra-grande">{porcentaje(mediana2025)}</div>
+          <p>ejecutó la municipalidad mediana en 2025: el distrito típico
+            va mejor que el promedio provincial</p>
+        </div>
+        <div>
+          <div className="cifra-grande">{millones(ultimo.saldo)}</div>
+          <p>quedaron sin devengar en 2025, y el{" "}
+            {conc2025.topParticipacion.toFixed(1).replace(".", ",")} % está en
+            solo cinco municipalidades</p>
+        </div>
+      </div>
+    </section>
+
+    <section className="historia" id="saldo">
+      <p className="pregunta">¿Dónde quedó el saldo?</p>
+      <h2>Cinco distritos concentran la mayor parte</h2>
+      <p className="afirmacion">
+        El saldo no está repartido: cada año, tres distritos reúnen casi
+        la mitad o más. Por eso unos pocos presupuestos grandes arrastran
+        la cifra provincial.
+      </p>
+      {ANIOS.map((y) => {
+        const c = concentracionSaldo(filas, y, 3);
+        return <BarraConcentracion key={y} anio={y} segmentos={c.segmentos}
+          saldoTotal={c.saldoTotal} />;
+      })}
+      <p className="no-significa">
+        Qué no significa: un saldo alto no prueba mala gestión; el PIM puede
+        crecer tarde en el año (en 2023 fue 15,9 veces el PIA).
+      </p>
+    </section>
+
+    <section className="historia" id="distritos">
+      <p className="pregunta">¿Qué municipalidad ejecutó qué?</p>
+      <h2>La mayoría sube en 2025; unos pocos se desploman</h2>
+      <p className="afirmacion">
+        Cada línea tenue es un distrito. Solo se nombran los casos extremos:
+        la recuperación completa, el desplome a cero y el que quedó atrás.
+      </p>
+      <SlopeChart filas={matriz} agregado={serieAgregada} medianaSerie={serieMediana} />
+      <p className="no-significa">
+        Qué no significa: un 100 % con presupuesto pequeño no pesa igual que
+        un 80 % con presupuesto grande.
+      </p>
+      <details className="detalle">
+        <summary>Ver detalle: los 27 distritos año por año</summary>
+        <p className="detalle-nota">
+          Ordenados por saldo acumulado del periodo. «s/r» es sin registros
+          elegibles ese año, distinto de ejecutar 0 %. La última columna
+          muestra la escala del presupuesto de cada distrito.
+        </p>
+        <MapaCalor filas={matriz} />
+      </details>
+    </section>
+
+    <section className="historia" id="vias">
+      <p className="pregunta">¿Urbana o vecinal?</p>
+      <h2>Lo vecinal se ejecuta mejor; lo urbano concentra el dinero</h2>
+      <p className="afirmacion">
+        En 2025 las vías vecinales ejecutaron {porcentaje(vecinal[2].agg.porcentaje)} y
+        las urbanas {porcentaje(urbana[2].agg.porcentaje)}, pero el{" "}
+        {((100 * urbana[2].agg.pim) / ultimo.pim).toFixed(1).replace(".", ",")} %
+        del presupuesto fue urbano: el saldo sigue siendo casi todo urbano.
+      </p>
+      <div className="cifras-hero dos">
+        <div>
+          <div className="cifra-grande">{porcentaje(vecinal[2].agg.porcentaje)}</div>
+          <p>vías vecinales en 2025 · saldo {millones(vecinal[2].agg.saldo)}</p>
+        </div>
+        <div>
+          <div className="cifra-grande">{porcentaje(urbana[2].agg.porcentaje)}</div>
+          <p>vías urbanas en 2025 · saldo {millones(urbana[2].agg.saldo)}</p>
+        </div>
+      </div>
+      <details className="detalle">
+        <summary>Ver detalle: tabla por tipo de vía y los cinco proyectos del saldo 2025</summary>
+        <div className="envoltura-tabla"><table>
+          <caption className="solo-lectores">Ejecución por tipo de vía y año</caption>
+          <thead><tr><th scope="col">Año</th><th scope="col">Tipo de vía</th>
+            <th scope="col" className="num">PIM</th>
+            <th scope="col" className="num">Devengado</th>
+            <th scope="col" className="num">% ejecución</th>
+            <th scope="col" className="num">Saldo</th></tr></thead>
+          <tbody>
+            {ANIOS.flatMap((y, i) => [
+              { y, tipo: "urbana", agg: urbana[i].agg },
+              { y, tipo: "vecinal", agg: vecinal[i].agg },
+            ]).map(({ y, tipo: t, agg }) => (
+              <tr key={`${y}-${t}`}><td>{y}</td>
+                <td><span className={`etiqueta ${t}`}>{t}</span></td>
+                <td className="num">{soles(agg.pim)}</td>
+                <td className="num">{soles(agg.devengado)}</td>
+                <td className="num">{porcentaje(agg.porcentaje)}
+                  <BarraSegmentada valor={agg.porcentaje} /></td>
+                <td className="num">{soles(agg.saldo)}</td></tr>
+            ))}
+          </tbody>
+        </table></div>
+        <h3 className="detalle-titulo">
+          Cinco proyectos reúnen {millones(saldoTopProyectos)} del saldo 2025
+          ({((100 * saldoTopProyectos) / ultimo.saldo).toFixed(1).replace(".", ",")} %)
+        </h3>
+        <div className="destacados">
+          {topProyectos2025.map(({ f, saldo }) => (
+            <article className="destacado" key={f.cui}>
+              <div className="saldo-cifra">{millones(saldo)}</div>
+              <p>saldo por devengar en 2025 · ejecutó{" "}
+                {porcentaje(agregar([f]).porcentaje)} de {soles(f.pim)}</p>
+              <h3>{cajaOracion(f.nombreProyecto)}</h3>
+              <p>{f.municipalidad} · vía {f.tipoVia} ·{" "}
+                <Link className="cui" href={`/proyecto/${f.cui}`}>CUI {f.cui}</Link></p>
+            </article>
+          ))}
+        </div>
       </details>
       <p className="fuente">Fuente: {meta.fuente}. Unidad: soles corrientes.
         Porcentajes ponderados por montos, nunca promedio de porcentajes.

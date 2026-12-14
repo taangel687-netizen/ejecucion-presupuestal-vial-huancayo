@@ -101,8 +101,11 @@ export default async function Metodologia() {
         (operación Q01–Q08, año, municipalidad, tipo de vía, indicador).
         Ninguna cifra la genera el modelo: toda cifra sale de las mismas
         consultas predefinidas del observatorio, con trazabilidad visible.</p>
-      <p>Orden de resolución: caché, parser por reglas, Groq
-        (openai/gpt-oss-120b), Gemini Flash-Lite y, si todo falla, aclaración.
+      <p>Cómo responde el asistente: primero atiende saludos y preguntas de
+        ayuda sin usar IA; luego intenta entender la pregunta con reglas
+        propias y, si no alcanza, con un modelo de IA (Groq
+        openai/gpt-oss-120b, con Gemini Flash-Lite de respaldo). Si aun así
+        falta un dato, pide una aclaración amable en vez de adivinar.
         Solo viaja la pregunta del usuario a la API de IA; nunca la base de
         datos ni datos personales. Si la pregunta es ambigua o está fuera del
         alcance (otro año, avance físico, causas), el asistente lo declara y

@@ -21,8 +21,15 @@ export interface Agregado {
   porcentaje: number | null; saldo: number; variacion: number; nProyectos: number;
 }
 export interface Respuesta {
-  texto: string; operacion: Operacion; via: "cache"|"reglas"|"groq"|"gemini"|"aclaracion";
+  texto: string; operacion: Operacion;
+  via: "cache"|"reglas"|"groq"|"gemini"|"aclaracion"|"conversacion";
   filtros: string; periodo: string; unidad: string; fuente: string;
   tabla: { encabezados: string[]; filas: string[][] } | null;
   enlaceTablero: string | null;
+  /** Preguntas de ejemplo clicables (conversación y aclaraciones). */
+  ejemplos?: string[];
+  /** Consulta estructurada ejecutada; la UI la devuelve para seguimientos. */
+  consulta?: Consulta | null;
+  /** Pasos del razonamiento, para el expandible «Cómo lo razoné». */
+  razonamiento?: string[];
 }

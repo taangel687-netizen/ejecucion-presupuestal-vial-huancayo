@@ -7,13 +7,13 @@ const base = (): Consulta => ({ operacion: "Q08", anios: [], municipalidad: null
 
 const FUERA: [RegExp, string][] = [
   [/\b(avance fisico|avance de obra|porcentaje de avance|culmin|terminad|inaugur)/,
-   "No tengo datos de avance físico de obra. Este prototipo solo consulta ejecución presupuestal (PIA, PIM, devengado, porcentaje y saldo) de 2023 a 2025."],
+   "Buena pregunta, pero el avance físico de obra no está en esta base: aquí solo tengo el presupuesto (PIA, PIM, devengado, porcentaje de ejecución y saldo) de 2023 a 2025. ¿Quiere que le muestre alguna de esas cifras?"],
   [/\b(por que|motivo|causa|razon|debido a|responsable|culpa)/,
-   "No tengo información sobre motivos o causas de la ejecución. Solo puedo mostrar las cifras presupuestales registradas por el MEF para 2023–2025."],
+   "Los motivos no los tengo: la base del MEF registra las cifras, no las razones. Lo que sí puedo mostrarle es cuánto se ejecutó y cuánto saldo quedó, por municipalidad y año (2023–2025)."],
   [/\b(clima|lluvia|temperatura|futbol|receta|alcalde|eleccion|corrupcion|denuncia)/,
-   "Esa pregunta está fuera del alcance. Puedo responder sobre ejecución presupuestal vial (PIA, PIM, devengado, porcentaje, saldo) de las municipalidades distritales de Huancayo, 2023–2025."],
+   "Eso escapa a lo que sé: mi tema es el presupuesto vial de las municipalidades distritales de Huancayo (2023–2025). Pregúnteme por una municipalidad, un año y una cifra, y le respondo al toque."],
   [/\b(salud|educacion|agua potable|saneamiento|seguridad ciudadana|residuos)/,
-   "Ese tema está fuera del alcance: solo cubro proyectos viales urbanos (0074) y vecinales (0066), 2023–2025."],
+   "Ese tema no lo cubro: aquí solo hay proyectos viales, urbanos y vecinales, de 2023 a 2025. ¿Le muestro cómo va alguna municipalidad en sus vías?"],
 ];
 
 function indicador(t: string): Indicador | null {
@@ -31,13 +31,13 @@ function indicador(t: string): Indicador | null {
 export function parsear(pregunta: string): Consulta {
   const c = base();
   const t = normalizar(pregunta);
-  if (!t) { c.aclaracion = "Escriba una pregunta sobre ejecución presupuestal vial 2023–2025."; return c; }
+  if (!t) { c.aclaracion = "Pregúnteme por el presupuesto vial de una municipalidad distrital de Huancayo (2023–2025) y le respondo con la cifra."; return c; }
 
   // Años fuera de alcance (sin gastar cuota IA)
   const aniosMencionados = [...t.matchAll(/\b(19|20)\d{2}\b/g)].map((x) => Number(x[0]));
   const fuera = aniosMencionados.filter((a) => !(ANIOS as readonly number[]).includes(a));
   if (fuera.length) {
-    c.aclaracion = `No tengo datos de ${fuera.join(", ")}. El alcance es 2023, 2024 y 2025. ¿De cuál de esos años quiere la cifra?`;
+    c.aclaracion = `De ${fuera.join(", ")} no tengo datos: mi base cubre 2023, 2024 y 2025. ¿De cuál de esos años quiere la cifra?`;
     c.confianza = 0.95; return c;
   }
   for (const [re, msg] of FUERA) if (re.test(t)) { c.aclaracion = msg; c.confianza = 0.95; return c; }
@@ -55,13 +55,13 @@ export function parsear(pregunta: string): Consulta {
 
   // Municipalidad Provincial: excluida del alcance (solo 27 distritales)
   if (/\bprovincial\b/.test(t) && !munis.length) {
-    c.aclaracion = "La Municipalidad Provincial de Huancayo está fuera del alcance: este prototipo solo cubre las 27 municipalidades distritales de la provincia (2023–2025) y no tiene cifras de la Provincial. ¿Quiere el total distrital o una municipalidad distrital en particular?";
+    c.aclaracion = "La Municipalidad Provincial de Huancayo no está en esta base: solo tengo las 27 municipalidades distritales de la provincia (2023–2025). ¿Quiere el total de los distritos o una municipalidad en particular?";
     c.confianza = 0.95; return c;
   }
   // "Huancayo" a secas: ambiguo provincia vs distrito capital (salvo ámbito total explícito)
   const ambitoTotal = /\b(distritales|ambito|27|todas|en conjunto)\b/.test(t);
   if (!munis.length && /\bhuancayo\b/.test(t) && !ambitoTotal) {
-    c.aclaracion = "«Huancayo» puede ser la provincia o el distrito capital (que administra la Municipalidad Provincial, fuera de este estudio). Para responder necesito que precise: el año (2023, 2024 o 2025), la municipalidad distrital o el total de las 27 distritales, y el indicador (PIA, PIM, devengado, porcentaje de ejecución o saldo).";
+    c.aclaracion = "«Huancayo» me deja en duda: puede ser la provincia entera o el distrito capital, que administra la Municipalidad Provincial y no está en esta base. ¿Me precisa la municipalidad distrital (o el total de las 27), el año y la cifra que quiere ver?";
     c.confianza = 0.9; return c;
   }
 
@@ -117,17 +117,17 @@ export function parsear(pregunta: string): Consulta {
   if (c.indicador || c.municipalidad || todas) {
     if (!c.anios.length) return pedirAnio(c);
     if (!c.municipalidad && !todas && !c.tipoVia) {
-      c.aclaracion = "¿De qué municipalidad distrital quiere la cifra, o del total de las municipalidades distritales? Indique también el año si falta.";
+      c.aclaracion = "¡Casi! Solo me falta saber de quién es la cifra: ¿una municipalidad distrital en particular o el total de las 27?";
       c.confianza = 0.85; return c;
     }
     c.operacion = "Q01"; c.indicador = c.indicador ?? "porcentaje"; c.confianza = 0.9; return c;
   }
-  c.aclaracion = "No pude interpretar la pregunta con seguridad. Pruebe indicando municipalidad, año (2023–2025) e indicador, como: «¿Qué porcentaje ejecutó Pilcomayo en 2024?»";
+  c.aclaracion = "Eso no lo alcancé a entender del todo. Si me dice la municipalidad, el año (2023–2025) y la cifra que busca, le respondo con el dato exacto. Por ejemplo:";
   c.confianza = 0.4; // baja: la ruta puede intentar IA antes de responder esto
   return c;
 }
 function pedirAnio(c: Consulta): Consulta {
   c.operacion = "Q08";
-  c.aclaracion = "¿De qué año quiere la cifra: 2023, 2024 o 2025?";
+  c.aclaracion = "¡Casi! Solo me falta el año: ¿2023, 2024 o 2025?";
   c.confianza = 0.85; return c;
 }

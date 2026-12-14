@@ -132,3 +132,31 @@ resto con leyenda grande, trayectorias con fondo tenue y solo 4 casos
 extremos etiquetados sin solape, y mapa de calor / proyectos /
 explorador tras «Ver detalle». Ancho de lectura menor y tipografía
 mayor en todas las rutas.
+
+## Nota de actualización (v4 «para entregar», 2026-12-14)
+
+Asistente conversacional y razonador, sin cambios en cifras ni Q01–Q08:
+capa de conversación sin IA (saludos con letras repetidas, gracias,
+identidad/ayuda, despedida, texto sin sentido) con ejemplos clicables y
+sin chips ni caja de trazabilidad; aclaraciones amables con ejemplos
+(incluida la que devuelve la IA si viene fría); trazabilidad compacta
+expandible e insignia discreta «Interpretado con IA». Razonamiento real:
+contexto conversacional («¿y en 2025?», «¿y solo vecinales?»,
+«compáralo con Sicaya»), preguntas analíticas con plan de 2–4
+subconsultas (Groq planifica, el servidor calcula; plan local sin clave),
+redacción de Groq sobre resultados ya calculados con validación numérica
+automática (número que no esté en los resultados = redacción descartada),
+expandible «Cómo lo razoné», y conceptos («¿qué es el PIM?», agregado vs
+mediana) con ejemplo calculado. Alcance cerrado: jailbreak y temas ajenos
+(recetas, tareas, código) se redirigen con humor sin gastar Groq; prompts
+con alcance cerrado. Verificado en local: 111/111 pruebas, typecheck y
+build OK, rutas 200 y APIs (saludo, concepto, seguimiento, analítica local,
+guardarraíl, Pilcomayo 2024 = 80,97 %, 2022 rechazado). Sin clave local, la
+pregunta indirecta cae a aclaración amable; en producción la interpreta
+Groq y redacta con validación.
+
+## v5 filtros primero (2026-12-14)
+Orden de Angel: cabecera breve, de inmediato «Explora los datos» con
+filtros abiertos + cifras del ámbito + ranking; después las tres cifras
+del periodo y los hallazgos con gráficos. «Ver detalle» solo para mapa
+de calor, tabla de vías/proyectos y lista larga de proyectos.

@@ -55,8 +55,8 @@ export default async function Proyecto({ params }: { params: Promise<{ cui: stri
       <p className="antetitulo">Ficha de proyecto</p>
       <h1>Proyecto CUI {cui}</h1>
     </div>
-    <div className="vacio"><strong>No se encontró este CUI en la base cargada</strong>
-      Alcance: 2023–2025, municipalidades distritales de Huancayo, vías urbanas y vecinales.
+    <div className="vacio"><strong>No encontré este proyecto en la base</strong>
+      Puede que el código esté mal escrito o que el proyecto no sea vial distrital de Huancayo (2023–2025). Revise el CUI o vuelva al observatorio para buscarlo.
       <p><Link href="/">Volver al observatorio</Link></p></div>
   </>);
   const p = delCui[0];

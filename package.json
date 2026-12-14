@@ -20,7 +20,7 @@
     "build": "next build",
     "dev": "next dev",
     "start": "next start",
-    "test": "tsx --test tests/parser.test.ts tests/calculos.test.ts tests/consultas.test.ts tests/escenarios.test.ts tests/agregaciones.test.ts",
+    "test": "tsx --test tests/parser.test.ts tests/calculos.test.ts tests/consultas.test.ts tests/escenarios.test.ts tests/agregaciones.test.ts tests/conversacion.test.ts tests/razonamiento.test.ts",
     "typecheck": "tsc --noEmit",
     "matriz30": "python3 scripts/referencia_matriz30.py && tsx scripts/correr_matriz30.ts"
   },

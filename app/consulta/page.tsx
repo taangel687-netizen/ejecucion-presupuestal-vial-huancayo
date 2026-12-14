@@ -3,18 +3,18 @@ import { useState } from "react";
 import type { Respuesta } from "@/lib/tipos";
 
 const SUGERIDAS = ["¿Qué porcentaje ejecutó Pilcomayo en 2024?",
+  "¿Cómo le fue al conjunto de distritos con sus caminos en 2024?",
+  "¿Qué municipalidad dejó más saldo sin ejecutar en 2025?",
   "Compara vías urbanas y vecinales en 2025",
-  "¿Qué municipalidades tuvieron mayor saldo en 2023?",
-  "¿Cómo evolucionó el devengado vial entre 2023 y 2025?",
   "Proyectos viales de El Tambo en 2025",
   "¿Cuántas municipalidades tuvieron presupuesto vial en 2024?"];
 
-const VIA: Record<Respuesta["via"], { texto: string; ia: boolean }> = {
-  groq: { texto: "Interpretado con IA (Groq)", ia: true },
-  gemini: { texto: "Interpretado con IA (Gemini)", ia: true },
-  reglas: { texto: "Interpretado por reglas", ia: false },
-  cache: { texto: "Respuesta en caché", ia: false },
-  aclaracion: { texto: "Necesita aclaración", ia: false },
+/** Procedencia en tono discreto; el detalle técnico vive en Metodología. */
+const VIA: Partial<Record<Respuesta["via"], string>> = {
+  groq: "Interpretado con IA",
+  gemini: "Interpretado con IA",
+  reglas: "Respuesta directa de la base",
+  cache: "Respuesta directa de la base",
 };
 
 /** Alineación por tipo de contenido, no por posición de columna. */
@@ -30,33 +30,37 @@ export default function Consulta() {
     const p = texto.trim(); if (!p || cargando) return;
     setCargando(true);
     try {
+      const historialEnvio = historial.slice(-4)
+        .map((h) => ({ pregunta: h.p, consulta: h.r?.consulta ?? null }));
       const res = await fetch("/api/consulta", { method: "POST",
-        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pregunta: p }) });
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pregunta: p, historial: historialEnvio }) });
       const j = await res.json();
       setHistorial((h) => [...h, { p, r: res.ok ? j : undefined,
-        error: res.ok ? undefined : j.error ?? "Error al consultar." }]);
+        error: res.ok ? undefined : j.error ?? "Algo salió mal. Inténtelo de nuevo." }]);
       if (res.ok) setPregunta("");
     } catch {
       setHistorial((h) => [...h,
-        { p, error: "No se pudo conectar con el servidor. Inténtelo de nuevo." }]);
+        { p, error: "No pude conectarme con el servidor. ¿Lo intentamos de nuevo?" }]);
     }
     setCargando(false);
   }
   return (<>
     <div className="intro">
       <p className="antetitulo">Consulta asistida</p>
-      <h1>Pregunte en lenguaje natural; la cifra sale de la base</h1>
-      <p className="bajada">El asistente interpreta su pregunta y responde con
-        consultas predefinidas sobre la base consolidada, mostrando qué entendió,
-        filtros, periodo, unidad y fuente. Alcance: municipalidades distritales
-        de Huancayo, vías urbanas y vecinales, 2023–2025. Si la pregunta está
-        fuera del alcance, lo declara y no inventa cifras.</p>
+      <h1>Pregunte como habla; le respondo con la cifra</h1>
+      <p className="bajada">Soy el asistente del Observatorio Vial. Interpreto
+        su pregunta y busco la respuesta en la base del MEF: presupuesto vial
+        de las 27 municipalidades distritales de Huancayo, 2023–2025. Cada
+        cifra muestra de dónde salió, y si algo está fuera de la base, se lo
+        digo sin inventar números.</p>
     </div>
 
     <div className="herramienta">
       <h3>Su pregunta</h3>
-      <p className="ambito">Empiece con un ejemplo o escriba la suya indicando
-        municipalidad, año e indicador.</p>
+      <p className="ambito">Empiece con un ejemplo o escriba la suya: una
+        municipalidad, un año y la cifra que busca bastan. Y puede seguir la
+        conversación: «¿y en 2025?», «¿y solo vecinales?», «compáralo con Sicaya».</p>
       <div className="sugeridas">{SUGERIDAS.map((e) => (
         <button key={e} type="button" className="secundario" disabled={cargando}
           onClick={() => preguntar(e)}>{e}</button>))}</div>
@@ -66,24 +70,18 @@ export default function Consulta() {
           placeholder="¿Cuánto devengó Sicaya en vías vecinales en 2024?"
           onChange={(e) => setPregunta(e.target.value)} />
         <button type="submit" disabled={cargando || !pregunta.trim()}>
-          {cargando ? "Consultando…" : "Preguntar"}</button>
+          {cargando ? "Buscando…" : "Preguntar"}</button>
       </form>
       {cargando && (
         <p className="cargando" role="status"><span className="rueda" aria-hidden="true" />
-          Interpretando la pregunta y consultando la base…</p>)}
+          Entendiendo su pregunta y buscando en la base…</p>)}
     </div>
 
     <div aria-live="polite">
       {historial.map((h, i) => (<article className="respuesta" key={i}>
-        <p className="pregunta-texto"><strong>Pregunta:</strong> {h.p}</p>
+        <p className="pregunta-texto"><strong>Usted:</strong> {h.p}</p>
         {h.error && <p className="error" role="alert">{h.error}</p>}
         {h.r && <>
-          <p className="entendi">Entendí:
-            <span className="pildora">{h.r.filtros}</span>
-            <span className="pildora">{h.r.periodo}</span>
-            <span className={`insignia${VIA[h.r.via].ia ? " ia" : ""}`}>
-              {VIA[h.r.via].texto}</span>
-          </p>
           <p className="texto">{h.r.texto}</p>
           {h.r.tabla && <div className="envoltura-tabla"><table>
             <thead><tr>{h.r.tabla.encabezados.map((e, k) => (
@@ -94,12 +92,28 @@ export default function Consulta() {
               {f.map((v, k) => <td key={k}
                 className={k > 0 && esNumerica(v) ? "num" : undefined}>{v}</td>)}</tr>)}</tbody>
           </table></div>}
-          <dl className="trazabilidad">
-            <div><dt>Filtros</dt><dd>{h.r.filtros}</dd></div>
-            <div><dt>Periodo</dt><dd>{h.r.periodo}</dd></div>
-            <div><dt>Unidad</dt><dd>{h.r.unidad}</dd></div>
-            <div><dt>Fuente</dt><dd>{h.r.fuente}</dd></div>
-          </dl>
+          {h.r.ejemplos && <div className="sugeridas ejemplos-respuesta">
+            {h.r.ejemplos.map((e) => (
+              <button key={e} type="button" className="secundario" disabled={cargando}
+                onClick={() => preguntar(e)}>{e}</button>))}</div>}
+          {h.r.via !== "conversacion" && h.r.filtros && (
+            <details className="trazabilidad-compacta">
+              <summary>Cómo llegué a esta cifra · {h.r.filtros} · {h.r.periodo}
+                {VIA[h.r.via] ? ` · ${VIA[h.r.via]}` : ""}</summary>
+              <dl className="trazabilidad">
+                <div><dt>Ámbito</dt><dd>{h.r.filtros}</dd></div>
+                <div><dt>Periodo</dt><dd>{h.r.periodo}</dd></div>
+                <div><dt>Unidad</dt><dd>{h.r.unidad}</dd></div>
+                <div><dt>Fuente</dt><dd>{h.r.fuente}</dd></div>
+              </dl>
+            </details>)}
+          {h.r.razonamiento && h.r.razonamiento.length > 0 && (
+            <details className="trazabilidad-compacta">
+              <summary>Cómo lo razoné</summary>
+              <ol className="razonamiento">
+                {h.r.razonamiento.map((paso, k) => <li key={k}>{paso}</li>)}
+              </ol>
+            </details>)}
           {h.r.enlaceTablero && <p><a href={h.r.enlaceTablero}>Ver este ámbito en el explorador</a></p>}
         </>}
       </article>))}

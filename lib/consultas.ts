@@ -1,4 +1,5 @@
 import { agregar, filtrar } from "./calculos";
+import { EJEMPLOS } from "./conversacion";
 import { porcentaje, soles } from "./formato";
 import type { Consulta, Fila, Indicador, Respuesta } from "./tipos";
 
@@ -55,13 +56,25 @@ export function ejecutar(c: Consulta, filas: Fila[], meta: MetaDatos,
     filtros: filtrosTexto(c),
     periodo: c.anios.length ? c.anios.join(", ") : "2023–2025",
     unidad: "soles corrientes", fuente: meta.fuente, tabla: null,
-    enlaceTablero: enlace(c) };
+    enlaceTablero: enlace(c), consulta: c };
   // Q08 conserva el origen: si vino de la IA (groq/gemini) se reporta esa vía
   // para poder verificar quién interpretó; reglas/caché quedan como aclaración.
-  if (c.operacion === "Q08") return { ...base,
-    via: via === "groq" || via === "gemini" ? via : "aclaracion",
-    texto: c.aclaracion ?? "¿Podría precisar municipalidad, año (2023–2025) e indicador?",
-    enlaceTablero: null };
+  // El texto siempre es amable: si el intérprete devolvió lenguaje frío de
+  // error, se reemplaza por una invitación a reformular, con ejemplos.
+  if (c.operacion === "Q08") {
+    const frio = !c.aclaracion ||
+      /no contiene informaci|operaci[oó]n de datos|informaci[oó]n insuficiente|no pude interpretar|demasiado general|no se pudo procesar/i
+        .test(c.aclaracion);
+    const texto = frio
+      ? "¡Casi! Para responderle con la cifra exacta necesito un dato más: " +
+        "la municipalidad distrital (o el total de las 27), el año " +
+        "(2023, 2024 o 2025) y qué quiere ver (porcentaje de ejecución, " +
+        "devengado, PIM o saldo). Pruebe con alguna de estas:"
+      : c.aclaracion!;
+    return { ...base,
+      via: via === "groq" || via === "gemini" ? via : "aclaracion",
+      texto, ejemplos: EJEMPLOS, enlaceTablero: null };
+  }
   const sel = filtrar(filas, { anios: c.anios, municipalidad: c.municipalidad, tipoVia: c.tipoVia });
 
   if (c.operacion === "Q01") {
