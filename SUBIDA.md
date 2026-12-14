@@ -98,3 +98,11 @@ las reglas no resuelven.
 - `tests/parser.test.ts`
 - `tests/referencia-matriz-30.json`
 - `tsconfig.json`
+
+## Nota de actualización (rediseño 2026-12-14)
+
+Interfaz rediseñada (identidad institucional, logo propio SVG, KPIs, gráficos
+con valores, tablas accesibles y responsive) y ajuste del prompt de IA para
+preguntas agregadas («conjunto de distritos», «cómo le fue»). Verificado en
+local: 57/57 pruebas, build OK y rutas /, /consulta, /metodologia,
+/proyecto/2468388 y APIs con cifras de control correctas.

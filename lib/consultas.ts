@@ -56,7 +56,10 @@ export function ejecutar(c: Consulta, filas: Fila[], meta: MetaDatos,
     periodo: c.anios.length ? c.anios.join(", ") : "2023–2025",
     unidad: "soles corrientes", fuente: meta.fuente, tabla: null,
     enlaceTablero: enlace(c) };
-  if (c.operacion === "Q08") return { ...base, via: "aclaracion",
+  // Q08 conserva el origen: si vino de la IA (groq/gemini) se reporta esa vía
+  // para poder verificar quién interpretó; reglas/caché quedan como aclaración.
+  if (c.operacion === "Q08") return { ...base,
+    via: via === "groq" || via === "gemini" ? via : "aclaracion",
     texto: c.aclaracion ?? "¿Podría precisar municipalidad, año (2023–2025) e indicador?",
     enlaceTablero: null };
   const sel = filtrar(filas, { anios: c.anios, municipalidad: c.municipalidad, tipoVia: c.tipoVia });
