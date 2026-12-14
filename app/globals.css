@@ -272,3 +272,46 @@ details.cifras-exactas summary{cursor:pointer;font-weight:600;padding:.5rem 0;
   th,td{padding:.5rem .55rem}
   .resumen-cifras div{border-right:0;border-bottom:1px solid var(--borde)}
 }
+
+/* v3 «calma»: una idea por sección, más aire, tipografía mayor.
+   Aplica a todas las rutas (consulta, escenarios, metodología, ficha). */
+body{font-size:17px;line-height:1.65}
+.envoltura{max-width:980px;padding:0 1.25rem}
+main.envoltura{padding-top:2.6rem;padding-bottom:4.5rem}
+.intro{margin-bottom:0}
+.intro h1{font-size:2.7rem;max-width:20ch;margin-bottom:1rem}
+.intro .bajada{font-size:1.15rem;max-width:52ch}
+section.historia{padding:3rem 0 1rem;margin-top:3rem}
+section.historia h2{font-size:1.85rem;max-width:30ch;margin:.35rem 0 .8rem}
+section.historia .afirmacion{font-size:1.12rem;max-width:56ch;margin-bottom:1.8rem}
+section.historia .no-significa{font-size:.98rem;margin-top:1.6rem;max-width:56ch}
+.cifras-hero{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;
+  margin:2.6rem 0 .5rem}
+.cifras-hero.dos{grid-template-columns:repeat(2,1fr);max-width:640px;margin-top:0}
+.cifras-hero>div{border-top:3px solid var(--basalto);padding-top:.9rem}
+.cifra-grande{font-family:var(--fuente-titular);font-weight:800;font-size:2.9rem;
+  line-height:1.05;color:var(--verde);font-variant-numeric:tabular-nums}
+.cifras-hero p{color:var(--suave);margin:.5rem 0 0;font-size:1rem;max-width:30ch}
+.concentracion{margin-bottom:2.4rem}
+.concentracion-cab strong{font-size:1.35rem}
+.concentracion-leyenda{font-size:1.05rem;gap:.5rem 1.6rem;margin-top:.7rem}
+.concentracion-leyenda .muestra{width:14px;height:14px}
+details.detalle{margin-top:2rem;border-top:1px solid var(--borde);padding-top:.4rem}
+details.detalle>summary{cursor:pointer;font-weight:700;font-size:1.05rem;
+  padding:.9rem 0;min-height:44px;color:var(--verde)}
+details.detalle>summary:hover{color:var(--basalto)}
+.detalle-nota{color:var(--suave);max-width:60ch}
+.detalle-titulo{font-size:1.25rem;margin:2rem 0 1rem}
+.herramienta{padding:1.5rem}
+.respuesta .texto{font-size:1.15rem}
+.veredicto{font-size:1.2rem}
+@media (max-width:760px){
+  body{font-size:16px}
+  .intro h1{font-size:2.05rem}
+  section.historia{padding-top:2.2rem;margin-top:2.2rem}
+  section.historia h2{font-size:1.5rem}
+  .cifras-hero{grid-template-columns:1fr;gap:1.4rem;margin-top:2rem}
+  .cifras-hero.dos{grid-template-columns:1fr 1fr;gap:1.2rem}
+  .cifra-grande{font-size:2.3rem}
+  .concentracion-leyenda{font-size:1rem}
+}

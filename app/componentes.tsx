@@ -84,12 +84,12 @@ export function BarraConcentracion({ anio, segmentos, saldoTotal }: {
       <div className="concentracion-cab">
         <strong>{anio}</strong><span>saldo {soles(saldoTotal)}</span>
       </div>
-      <svg viewBox="0 0 1000 44" className="concentracion-barra" role="img"
+      <svg viewBox="0 0 1000 56" className="concentracion-barra" role="img"
         aria-label={`Concentración del saldo ${anio}: ${resumen} del saldo anual`}>
         {segmentos.map((s, i) => {
           const w = s.participacion * 10; const x0 = x; x += w;
           return (
-            <rect key={s.nombre} x={x0} y="2" width={Math.max(w - 2, 0)} height="40"
+            <rect key={s.nombre} x={x0} y="2" width={Math.max(w - 2, 0)} height="52"
               fill={TONOS_SALDO[Math.min(i, TONOS_SALDO.length - 1)]}>
               <title>{s.nombre}: {soles(s.saldo)} ({s.participacion.toFixed(2).replace(".", ",")} %)</title>
             </rect>
@@ -172,14 +172,17 @@ export function MapaCalor({ filas }: { filas: FilaMatriz[] }) {
   );
 }
 
-/** Slope chart: 27 trayectorias, agregado ocre, mediana punteada.
+/** Slope chart «calma» v3: las 27 trayectorias van como fondo tenue sin
+ *  etiquetas; protagonistas solo agregado, mediana y 4 casos extremos
+ *  (menor 2025, segundo menor, mayor recuperación 2024→2025 y un 100 % con
+ *  serie completa), con etiquetas des-solapadas por separación mínima.
  *  Años sin dato interrumpen la línea; nunca se interpola. */
 export function SlopeChart({ filas, agregado, medianaSerie }: {
   filas: FilaMatriz[];
   agregado: { anio: number; porcentaje: number | null }[];
   medianaSerie: { anio: number; porcentaje: number | null }[];
 }) {
-  const W = 720, H = 430, izq = 46, der = 150, arr = 18, aba = 44;
+  const W = 760, H = 470, izq = 52, der = 205, arr = 26, aba = 64;
   const x = (anio: number) => izq + ((anio - 2023) / 2) * (W - izq - der);
   const y = (pct: number) => arr + (1 - Math.min(100, Math.max(0, pct)) / 100) * (H - arr - aba);
   const tramos = (serie: { anio: number; porcentaje: number | null }[]) => {
@@ -195,53 +198,91 @@ export function SlopeChart({ filas, agregado, medianaSerie }: {
   };
   const serieDe = (f: FilaMatriz) => f.celdas.map((c) => ({
     anio: c.anio, porcentaje: c.estado === "con-dato" ? c.agg.porcentaje : null }));
-  const ordenadas = [...filas].sort((a, b) =>
-    (b.celdas[2].agg.porcentaje ?? -1) - (a.celdas[2].agg.porcentaje ?? -1));
-  const etiquetadas = new Set([...ordenadas.slice(0, 3), ...ordenadas.slice(-3)]
-    .map((f) => f.municipalidad));
+  const pct = (f: FilaMatriz, i: number) =>
+    f.celdas[i].estado === "con-dato" ? f.celdas[i].agg.porcentaje : null;
+  const con2025 = filas.filter((f) => pct(f, 2) !== null)
+    .sort((a, b) => pct(a, 2)! - pct(b, 2)!);
+  const recuperacion = [...filas]
+    .filter((f) => pct(f, 1) !== null && pct(f, 2) !== null)
+    .sort((a, b) => (pct(b, 2)! - pct(b, 1)!) - (pct(a, 2)! - pct(a, 1)!))[0];
+  const pleno = [...con2025].reverse()
+    .find((f) => f.celdas.every((c) => c.estado === "con-dato"));
+  const destacadas: FilaMatriz[] = [];
+  for (const f of [con2025[0], con2025[1], recuperacion, pleno]) {
+    if (f && !destacadas.includes(f)) destacadas.push(f);
+  }
+  const nombresDestacados = new Set(destacadas.map((f) => f.municipalidad));
+  // Etiquetas derechas des-solapadas: separación mínima de 26 unidades
+  // (≈26 px a ancho completo; en móvil el SVG escala y la proporción se
+  // mantiene), con línea guía desde el punto 2025 hasta la etiqueta.
+  const SEP = 26;
+  const etiquetas = destacadas
+    .map((f) => ({ f, pct2025: pct(f, 2)!, yPunto: y(pct(f, 2)!), yTexto: y(pct(f, 2)!) }))
+    .sort((a, b) => a.yTexto - b.yTexto);
+  for (let i = 1; i < etiquetas.length; i++) {
+    if (etiquetas[i].yTexto < etiquetas[i - 1].yTexto + SEP) {
+      etiquetas[i].yTexto = etiquetas[i - 1].yTexto + SEP;
+    }
+  }
+  const exceso = etiquetas.length
+    ? etiquetas[etiquetas.length - 1].yTexto - (H - aba) : 0;
+  if (exceso > 0) for (const e of etiquetas) e.yTexto -= exceso;
   return (
     <svg className="grafico slope" viewBox={`0 0 ${W} ${H}`} role="img"
-      aria-label="Trayectorias de ejecución 2023 a 2025 de las 27 municipalidades: la mayoría sube en 2025, con caídas y recuperaciones extremas en algunos distritos. La línea ocre es el agregado y la punteada verde, la mediana municipal.">
-      {[0, 25, 50, 75, 100].map((v) => (
+      aria-label={`Trayectorias de ejecución 2023 a 2025. La línea ocre es el agregado de los 27 distritos y la punteada verde, la mediana municipal. Casos destacados en 2025: ${etiquetas.map((e) => `${e.f.municipalidad} ${porcentaje(e.pct2025)}`).join(", ")}. El resto de distritos va como fondo tenue; el detalle completo está en el mapa de calor.`}>
+      {[0, 50, 100].map((v) => (
         <g key={v}>
           <line x1={izq} x2={W - der + 8} y1={y(v)} y2={y(v)} stroke="#D8CFBB" />
-          <text x={izq - 8} y={y(v) + 4} textAnchor="end" fontSize="12" fill="#5C5344">{v} %</text>
+          <text x={izq - 8} y={y(v) + 5} textAnchor="end" fontSize="14" fill="#5C5344">{v} %</text>
         </g>
       ))}
       {[2023, 2024, 2025].map((a) => (
-        <text key={a} x={x(a)} y={H - 26} textAnchor="middle" fontSize="13"
+        <text key={a} x={x(a)} y={H - 34} textAnchor="middle" fontSize="15"
           fontWeight="700" fill="#2A251F">{a}</text>
       ))}
-      {filas.map((f) => (
-        <g key={f.municipalidad} data-municipalidad={f.municipalidad} className="slope-linea">
+      {filas.filter((f) => !nombresDestacados.has(f.municipalidad)).map((f) => (
+        <g key={f.municipalidad} data-municipalidad={f.municipalidad} className="slope-fondo">
           {tramos(serieDe(f)).map((pts, i) => (
-            <polyline key={i} points={pts} fill="none" stroke="#B9AC93" strokeWidth="1.6" />
+            <polyline key={i} points={pts} fill="none" stroke="#C4B797"
+              strokeWidth="1.1" opacity="0.45" />
+          ))}
+        </g>
+      ))}
+      {destacadas.map((f) => (
+        <g key={f.municipalidad} data-municipalidad={f.municipalidad} className="slope-destacada">
+          {tramos(serieDe(f)).map((pts, i) => (
+            <polyline key={i} points={pts} fill="none" stroke="#8A7F6A" strokeWidth="2" />
           ))}
           {serieDe(f).filter((p) => p.porcentaje !== null).map((p) => (
-            <circle key={p.anio} cx={x(p.anio)} cy={y(p.porcentaje!)} r="2.6" fill="#8A7F6A">
+            <circle key={p.anio} cx={x(p.anio)} cy={y(p.porcentaje!)} r="3.4" fill="#5C5344">
               <title>{f.municipalidad} {p.anio}: {porcentaje(p.porcentaje)}</title>
             </circle>
           ))}
-          {etiquetadas.has(f.municipalidad) && f.celdas[2].estado === "con-dato" && (
-            <text x={x(2025) + 10} y={y(f.celdas[2].agg.porcentaje!) + 4}
-              fontSize="12.5" fill="#2A251F">{f.municipalidad}</text>
-          )}
         </g>
       ))}
       {tramos(medianaSerie).map((pts, i) => (
         <polyline key={`m${i}`} points={pts} fill="none" stroke="#3E5C50"
-          strokeWidth="2.4" strokeDasharray="6 4" />
+          strokeWidth="2.6" strokeDasharray="7 5" />
       ))}
       {tramos(agregado).map((pts, i) => (
         <polyline key={`a${i}`} points={pts} fill="none" stroke="#B5761B"
-          strokeWidth="4" strokeLinejoin="miter" />
+          strokeWidth="4.5" strokeLinejoin="miter" />
       ))}
-      <g fontSize="12.5">
-        <line x1={izq} x2={izq + 26} y1={H - 8} y2={H - 8} stroke="#B5761B" strokeWidth="4" />
-        <text x={izq + 32} y={H - 4} fill="#2A251F">Agregado 27 distritos</text>
-        <line x1={izq + 195} x2={izq + 221} y1={H - 8} y2={H - 8}
-          stroke="#3E5C50" strokeWidth="2.4" strokeDasharray="6 4" />
-        <text x={izq + 227} y={H - 4} fill="#2A251F">Mediana municipal</text>
+      {etiquetas.map((e) => (
+        <g key={e.f.municipalidad} className="slope-etiqueta" data-y={e.yTexto.toFixed(1)}>
+          <line x1={x(2025) + 6} x2={x(2025) + 16} y1={e.yPunto} y2={e.yTexto}
+            stroke="#8A7F6A" strokeWidth="1.2" />
+          <text x={x(2025) + 20} y={e.yTexto + 5} fontSize="15" fill="#2A251F">
+            {e.f.municipalidad} <tspan fontWeight="700">{porcentaje(e.pct2025)}</tspan>
+          </text>
+        </g>
+      ))}
+      <g fontSize="14">
+        <line x1={izq} x2={izq + 28} y1={H - 10} y2={H - 10} stroke="#B5761B" strokeWidth="4.5" />
+        <text x={izq + 34} y={H - 5} fill="#2A251F">Agregado 27 distritos</text>
+        <line x1={izq + 215} x2={izq + 243} y1={H - 10} y2={H - 10}
+          stroke="#3E5C50" strokeWidth="2.6" strokeDasharray="7 5" />
+        <text x={izq + 249} y={H - 5} fill="#2A251F">Mediana municipal</text>
       </g>
     </svg>
   );

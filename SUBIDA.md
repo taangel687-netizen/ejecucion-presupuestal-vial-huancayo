@@ -122,3 +122,13 @@ pruebas, typecheck y build OK, rutas /, /consulta, /metodologia,
 /escenarios, /proyecto/2468388 y APIs con cifras de control correctas
 (Pilcomayo 2024 = 80,97 %, CUI 2468388, Pucará saldo vecinal 2024 =
 S/ 481 283,81, 2022 rechazado).
+
+## Nota de actualización (v3 «calma», 2026-12-14)
+
+Simplificación visual sobre la v2, sin cambios de datos ni de lógica:
+hero con tres cifras grandes (fuera los waffles), portada en tres
+secciones (saldo, distritos, vías), concentración del saldo en top 3 +
+resto con leyenda grande, trayectorias con fondo tenue y solo 4 casos
+extremos etiquetados sin solape, y mapa de calor / proyectos /
+explorador tras «Ver detalle». Ancho de lectura menor y tipografía
+mayor en todas las rutas.
