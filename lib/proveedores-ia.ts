@@ -5,7 +5,11 @@ const diccionario = MUNICIPALIDADES.map((m) => m.distrito).join(", ");
 const promptUsuario = (p: string) =>
   `Municipalidades válidas: ${diccionario}. Años válidos: 2023, 2024, 2025.\nPregunta: ${p}`;
 
-/** Groq (principal): openai/gpt-oss-120b, JSON Schema cerrado. Sin clave -> null. */
+const FORMATO_JSON_GROQ = `Responde SOLO con un objeto JSON válido, sin texto adicional ni bloques de código, con exactamente estos campos:
+{"operacion":"Q01|Q02|Q03|Q04|Q05|Q06|Q07|Q08","anios":[2023,2024,2025],"municipalidad":"nombre del distrito o null","tipo_via":"urbana|vecinal|ambas|null","indicador":"pia|pim|devengado|porcentaje|saldo|variacion|null","orden":"asc|desc|null","limite":"entero de 1 a 27 o null","cui":"7 dígitos o null","confianza":"número de 0 a 1","aclaracion":"texto breve o null"}
+Incluye en "anios" solo los años pedidos (2023, 2024 o 2025). Usa null en todo campo que no aplique.`;
+
+/** Groq (principal): openai/gpt-oss-120b, JSON libre validado. Sin clave -> null. */
 export async function interpretarGroq(pregunta: string): Promise<Consulta | null> {
   const key = process.env.GROQ_API_KEY; if (!key) return null;
   try {
@@ -14,14 +18,16 @@ export async function interpretarGroq(pregunta: string): Promise<Consulta | null
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ model: process.env.GROQ_MODEL ?? "openai/gpt-oss-120b",
         reasoning_effort: "low", max_completion_tokens: 300, temperature: 0,
-        messages: [{ role: "system", content: PROMPT_SISTEMA },
+        messages: [{ role: "system", content: `${PROMPT_SISTEMA}\n${FORMATO_JSON_GROQ}` },
                    { role: "user", content: promptUsuario(pregunta) }],
-        response_format: { type: "json_schema",
-          json_schema: { name: "consulta", strict: true, schema: JSON_SCHEMA } } }) });
-    if (!res.ok) return null; // 429/5xx -> respaldo Gemini
+        response_format: { type: "json_object" } }) });
+    if (!res.ok) { console.error(`Groq HTTP ${res.status}`); return null; }
     const j = await res.json();
     return validarConsultaIA(JSON.parse(j.choices?.[0]?.message?.content ?? "null"));
-  } catch { return null; }
+  } catch (e) {
+    console.error(`Groq error: ${e instanceof Error ? e.name : "desconocido"}`);
+    return null;
+  }
 }
 /** Gemini Flash-Lite (respaldo), mismo esquema. Sin clave -> null. */
 export async function interpretarGemini(pregunta: string): Promise<Consulta | null> {
