@@ -79,7 +79,13 @@ export function ejecutar(c: Consulta, filas: Fila[], meta: MetaDatos,
 
   if (c.operacion === "Q01") {
     const a = agregar(sel);
-    if (!sel.length) return { ...base, texto: `No hay registros para ${base.filtros} en ${base.periodo} en la base cargada.` };
+    if (!sel.length) return { ...base,
+      texto: `No hay registros para ${base.filtros} en ${base.periodo} en la base cargada.`,
+      // Tabla explícita «sin registro» (nunca S/ 0): en respuestas
+      // compuestas cada subconsulta conserva su fila Año × Municipalidad.
+      tabla: { encabezados: ["Ámbito", "PIA", "PIM", "Devengado", "% ejecución", "Saldo"],
+        filas: [[base.filtros, "sin registro", "sin registro", "sin registro",
+          "sin registro", "sin registro"]] } };
     return { ...base, texto: `${ind === "variacion" ? "La" : "El"} ${nombreInd[ind]} de ${base.filtros} en ${base.periodo} fue ${valor(a, ind)} (${a.nProyectos} proyecto(s) con registro).`,
       tabla: tablaAgg([[base.filtros, a]]) };
   }

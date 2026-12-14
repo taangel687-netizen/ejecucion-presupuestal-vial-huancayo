@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ANIOS, medianaMunicipalConN } from "@/lib/agregaciones";
 import { agregar, filtrar } from "@/lib/calculos";
 import { cargarDatos } from "@/lib/datos";
 import { porcentaje, soles } from "@/lib/formato";
@@ -11,6 +12,7 @@ export default async function Metodologia() {
   const sinPim = filas.filter((f) => f.pim === 0).length;
   const pilcomayo2024 = agregar(filtrar(filas,
     { anios: [2024], municipalidad: "Pilcomayo" }));
+  const medianas = ANIOS.map((anio) => ({ anio, ...medianaMunicipalConN(filas, anio) }));
   return (<>
     <div className="intro">
       <p className="antetitulo">Metodología y fuentes</p>
@@ -74,6 +76,12 @@ export default async function Metodologia() {
         {soles(pilcomayo2024.saldo)}. En agregados se suman primero los montos y
         luego se calcula el porcentaje (ponderado); nunca se promedian porcentajes.
         Montos en soles corrientes, sin ajuste por inflación.</p>
+      <p>La <strong>municipalidad mediana</strong> de un año es la del medio
+        al ordenar por porcentaje solo las municipalidades con PIM mayor que
+        cero ese año, y siempre se muestra con su n:{" "}
+        {medianas.map((m) => `${m.anio}: ${porcentaje(m.porcentaje)} (n = ${m.n})`).join(" · ")}.
+        Las municipalidades sin registro vial con PIM mayor que cero ese año
+        no entran en la mediana; por eso n no siempre es 27.</p>
     </section>
 
     <section className="historia">
@@ -96,22 +104,48 @@ export default async function Metodologia() {
 
     <section className="historia">
       <p className="pregunta">¿Y la inteligencia artificial?</p>
-      <h2>La IA interpreta; las cifras salen de consultas predefinidas</h2>
-      <p>El modelo solo convierte la pregunta en filtros de un formato cerrado
-        (operación Q01–Q08, año, municipalidad, tipo de vía, indicador).
-        Ninguna cifra la genera el modelo: toda cifra sale de las mismas
-        consultas predefinidas del observatorio, con trazabilidad visible.</p>
-      <p>Cómo responde el asistente: primero atiende saludos y preguntas de
-        ayuda sin usar IA; luego intenta entender la pregunta con reglas
-        propias y, si no alcanza, con un modelo de IA (Groq
-        openai/gpt-oss-120b, con Gemini Flash-Lite de respaldo). Si aun así
-        falta un dato, pide una aclaración amable en vez de adivinar.
-        Solo viaja la pregunta del usuario a la API de IA; nunca la base de
-        datos ni datos personales. Si la pregunta es ambigua o está fuera del
-        alcance (otro año, avance físico, causas), el asistente lo declara y
-        no inventa cifras. El prototipo se evaluó con una matriz de 30 casos:
-        exactitud 24/24, trazabilidad 23/23 y excepciones 6/6 en la modalidad
-        por reglas registrada en la tesis.</p>
+      <h2>La IA interpreta, planifica y redacta; las cifras las calcula el servidor</h2>
+      <p>El asistente hace más que interpretar: sigue un orden fijo de
+        capas, y conviene conocerlo para saber qué hizo la IA en cada
+        respuesta. Primero, una capa de <strong>conversación</strong> atiende
+        saludos, gracias y ayuda sin usar IA. Después, los{" "}
+        <strong>conceptos</strong> («¿qué es el PIM?», agregado contra
+        mediana) se explican con un ejemplo calculado de la base. Luego los{" "}
+        <strong>guardarraíles de alcance</strong> rechazan lo que la base no
+        sostiene —otro año, avance físico, motivos, la Municipalidad
+        Provincial, temas ajenos— aunque la pregunta sea un seguimiento de
+        la anterior. Recién entonces se resuelve el{" "}
+        <strong>seguimiento conversacional</strong> («¿y en 2025?», «¿y solo
+        vecinales?»), conservando la consulta o la comparación completa
+        anterior.</p>
+      <p>Para una pregunta de datos, primero intentan las{" "}
+        <strong>reglas propias</strong> del prototipo, que convierten la
+        pregunta en filtros de un formato cerrado (operación Q01–Q08, año,
+        municipalidad, tipo de vía, indicador). Si la pregunta es analítica
+        (comparar dos municipalidades en dos años, explicar qué distritos
+        concentran el saldo), un plan local o <strong>Groq planifica las
+        subconsultas</strong> necesarias; el servidor valida cada subconsulta
+        contra el catálogo, <strong>calcula todas las cifras desde la
+        base</strong> y <strong>Groq redacta la explicación sobre esos
+        resultados ya calculados</strong>. Antes de mostrarse, la redacción
+        pasa una <strong>validación numérica</strong>: todo número del texto
+        debe existir en los resultados calculados; si aparece una cifra
+        inventada o una negativa, la redacción se descarta y queda la
+        respuesta de plantilla con las mismas cifras. Si las reglas no
+        alcanzan para una pregunta simple, Groq la interpreta al mismo
+        formato cerrado (con Gemini Flash-Lite de respaldo) y también puede
+        redactar sobre el resultado calculado, con la misma validación. Si
+        aun así falta un dato, el asistente pide una aclaración amable en
+        vez de adivinar.</p>
+      <p>Qué viaja a la IA: la <strong>pregunta del usuario</strong> y, solo
+        para redactar, los <strong>resultados agregados ya calculados</strong>{" "}
+        que se van a explicar. Nunca viaja la base completa ni datos
+        personales. Ninguna cifra la genera el modelo: toda cifra sale de
+        las consultas Q01–Q08 sobre la base, con trazabilidad visible
+        (ámbito, periodo, unidad y fuente) en cada respuesta con datos. El
+        prototipo se evaluó con una matriz de 30 casos: exactitud 24/24,
+        trazabilidad 23/23 y excepciones 6/6 en la modalidad por reglas
+        registrada en la tesis.</p>
       <p className="fuente">Fuentes: MEF, Datos Abiertos, dataset «Presupuesto y
         ejecución de gasto – Devengado mensual» 2023–2025; Banco de Inversiones
         (Invierte.pe) para verificación de CUI y tipo de inversión.</p>

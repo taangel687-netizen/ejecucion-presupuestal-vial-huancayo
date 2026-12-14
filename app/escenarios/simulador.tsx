@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { devengadoPorEscenario, escenariosDesdeSerie, simularMeta }
   from "@/lib/escenarios";
-import { porcentaje, soles } from "@/lib/formato";
+import { parsearMontoEsPE, porcentaje, porcentajeUnDecimal, soles } from "@/lib/formato";
 
 export interface AmbitoEscenario {
   nombre: string;
@@ -26,7 +26,15 @@ function GraficoBanda({ ambito }: { ambito: AmbitoEscenario }) {
   const ultimoPunto = esc.serie[esc.serie.length - 1];
   return (
     <svg className="grafico" viewBox={`0 0 ${W} ${H}`} role="img"
-      aria-label={`Serie 2023 a 2025 de ${ambito.nombre} y escenarios 2026: conservador ${porcentaje(esc.conservador)}, base ${porcentaje(esc.base)}, optimista ${porcentaje(esc.optimista)}. Son escenarios de referencia, no una predicción.`}>
+      aria-label={`Serie real de ${ambito.nombre}: ${esc.serie.map((p) =>
+        `${p.anio}, ${porcentaje(p.porcentaje)}`).join("; ")}. Escenarios 2026 ` +
+        `desde la volatilidad observada (variación interanual media absoluta ` +
+        `${esc.variacionMedia.toFixed(1).replace(".", ",")} puntos porcentuales): ` +
+        `conservador ${porcentajeUnDecimal(esc.conservador)}, base ` +
+        `${porcentajeUnDecimal(esc.base)} (se repite el último año), optimista ` +
+        `${porcentajeUnDecimal(esc.optimista)} y tendencia referencial ` +
+        `${porcentajeUnDecimal(esc.tendenciaReferencial)}. Son escenarios de ` +
+        `referencia, no una predicción ni un intervalo de confianza.`}>
       {[0, 25, 50, 75, 100].map((v) => (
         <g key={v}>
           <line x1={izq} x2={W - der + 8} y1={y(v)} y2={y(v)} stroke="#D8CFBB" />
@@ -67,7 +75,7 @@ function GraficoBanda({ ambito }: { ambito: AmbitoEscenario }) {
         <g key={m.nombre}>
           <circle cx={x(2026)} cy={y(m.valor)} r="4" fill="#B5761B" />
           <text x={x(2026) + 10} y={y(m.valor) + 4} fontSize="12.5" fill="#2A251F">
-            {m.nombre} · {porcentaje(m.valor)}
+            {m.nombre} · {porcentajeUnDecimal(m.valor)}
           </text>
         </g>
       ))}
@@ -80,8 +88,10 @@ export default function Simulador({ ambitos }: { ambitos: AmbitoEscenario[] }) {
   const ambito = ambitos.find((a) => a.nombre === nombre) ?? ambitos[0];
   const [pimTexto, setPimTexto] = useState("");
   const [meta, setMeta] = useState(85);
-  const pimSupuesto = pimTexto === "" ? ambito.pimUltimoAnio
-    : Math.max(0, Number(pimTexto.replace(/[^\d.]/g, "")) || 0);
+  const pimParseado = pimTexto.trim() === "" ? null : parsearMontoEsPE(pimTexto);
+  const pimInvalido = pimTexto.trim() !== "" && pimParseado === null;
+  const pimSupuesto = pimParseado === null ? ambito.pimUltimoAnio
+    : Math.max(0, pimParseado);
   const esc = useMemo(() => escenariosDesdeSerie(ambito.serie), [ambito]);
   const sim = simularMeta(pimSupuesto, meta);
   return (
@@ -93,10 +103,10 @@ export default function Simulador({ ambitos }: { ambitos: AmbitoEscenario[] }) {
           </select>
         </label>
         <label>PIM 2026 supuesto (S/)
-          <input inputMode="numeric" value={pimTexto}
+          <input inputMode="decimal" value={pimTexto}
             placeholder={String(Math.round(ambito.pimUltimoAnio))}
             onChange={(e) => setPimTexto(e.target.value)}
-            aria-describedby="ayuda-pim" />
+            aria-describedby="ayuda-pim" aria-invalid={pimInvalido || undefined} />
         </label>
         <label>Meta de ejecución: {meta} %
           <input type="range" min="0" max="100" step="1" value={meta}
@@ -106,6 +116,10 @@ export default function Simulador({ ambitos }: { ambitos: AmbitoEscenario[] }) {
       <p className="ambito" id="ayuda-pim">
         Si no escribe un PIM, se usa el PIM real de 2025 del ámbito
         ({soles(ambito.pimUltimoAnio)}) solo como supuesto de cálculo.
+        Puede escribirlo en formato peruano, por ejemplo 1.000.000,50.
+        {pimInvalido && (
+          <strong role="alert"> No entendí ese monto; mientras tanto se usa
+            el PIM real de 2025 como supuesto.</strong>)}
       </p>
       <GraficoBanda ambito={ambito} />
       {esc && (
@@ -113,14 +127,17 @@ export default function Simulador({ ambitos }: { ambitos: AmbitoEscenario[] }) {
           <p>
             Banda construida desde la volatilidad observada: la variación
             interanual media absoluta 2023–2025 fue de{" "}
-            <strong>{esc.variacionMedia.toFixed(2).replace(".", ",")} puntos
+            <strong>{esc.variacionMedia.toFixed(1).replace(".", ",")} puntos
             porcentuales</strong>. Conservador = 2025 − esa variación; base =
             se repite 2025; optimista = 2025 + esa variación (tope 100 %).
-            La tendencia referencial ({porcentaje(esc.tendenciaReferencial)})
+            La banda se muestra con un decimal: con tres observaciones, más
+            decimales fingirían precisión. La tendencia referencial
+            ({porcentajeUnDecimal(esc.tendenciaReferencial)})
             extrapola la recta de mínimos cuadrados y se muestra solo como
             referencia de dirección.
           </p>
-          <div className="envoltura-tabla"><table>
+          <div className="envoltura-tabla" tabIndex={0} role="region"
+            aria-label="Devengado y saldo por escenario 2026 (tabla con desplazamiento horizontal)"><table>
             <caption className="solo-lectores">
               Devengado y saldo que implicaría cada escenario 2026 con el PIM supuesto
             </caption>
@@ -131,7 +148,7 @@ export default function Simulador({ ambitos }: { ambitos: AmbitoEscenario[] }) {
             <tbody>
               {devengadoPorEscenario(esc, pimSupuesto).map((f) => (
                 <tr key={f.nombre}><td>{f.nombre}</td>
-                  <td className="num">{porcentaje(f.porcentaje)}</td>
+                  <td className="num">{porcentajeUnDecimal(f.porcentaje)}</td>
                   <td className="num">{soles(f.devengado)}</td>
                   <td className="num">{soles(f.saldo)}</td></tr>
               ))}

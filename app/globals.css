@@ -362,3 +362,21 @@ ol.razonamiento{margin:.4rem 0 .8rem;padding-left:1.4rem;color:var(--suave);
   .barra-anio-rotulo{font-size:.9rem}
   .barra-anio-valor{font-size:1.15rem}
 }
+
+/* Auditoría v5.3: accesibilidad y avisos */
+.aviso-filtro{border:2px solid var(--teja-oscura);background:var(--error-fondo);
+  padding:1rem 1.2rem;margin:1rem 0}
+.aviso-filtro ul{margin:.4rem 0;padding-left:1.2rem}
+.aviso-filtro p{margin:.4rem 0 0}
+.sin-registro{font-family:var(--fuente-mono);font-size:.85rem;color:var(--suave);
+  background:repeating-linear-gradient(45deg,#EFE8D8 0 6px,#E4DAC4 6px 12px);
+  padding:.1rem .45rem;white-space:nowrap}
+tr.resaltada{background:#F7EDD4;outline:2px solid var(--ocre);outline-offset:-2px}
+.etiqueta-pregunta{display:block;flex:1 1 100%;font-weight:600;margin-bottom:.1rem}
+.pregunta{flex-wrap:wrap}
+select,input,button{max-width:100%}
+.filtros label,.simulador-controles label{min-width:0;max-width:100%}
+.simulador-controles select,.simulador-controles input{max-width:100%}
+.simulador-controles input[type=range]{width:100%}
+.envoltura-tabla:focus-visible{outline:3px solid var(--ocre);outline-offset:2px}
+.respuesta:focus-visible{outline:3px solid var(--ocre);outline-offset:2px}

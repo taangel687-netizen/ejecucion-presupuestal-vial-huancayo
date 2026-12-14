@@ -51,13 +51,20 @@ export function mediana(valores: number[]): number | null {
   return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
 }
 
-/** Mediana del % municipal de un año (solo municipalidades con PIM > 0). */
-export function medianaMunicipal(filas: Fila[], anio: number): number | null {
+/** Mediana del % municipal de un año con su n: solo municipalidades con
+ *  PIM > 0 ese año (en la base real n = 23 en 2023, 27 en 2024 y 26 en
+ *  2025; las demás no tuvieron registro vial con PIM > 0). El n se
+ *  muestra siempre junto a la mediana para no fingir «las 27». */
+export function medianaMunicipalConN(filas: Fila[], anio: number):
+    { porcentaje: number | null; n: number } {
   const pcts = matrizMunicipalidadAnio(filas)
     .map((r) => r.celdas.find((c) => c.anio === anio))
     .filter((c) => c?.estado === "con-dato")
     .map((c) => c!.agg.porcentaje!);
-  return mediana(pcts);
+  return { porcentaje: mediana(pcts), n: pcts.length };
+}
+export function medianaMunicipal(filas: Fila[], anio: number): number | null {
+  return medianaMunicipalConN(filas, anio).porcentaje;
 }
 
 export interface SegmentoSaldo {
@@ -79,13 +86,33 @@ export function concentracionSaldo(filas: Fila[], anio: number, top = 5):
     topParticipacion: cabeza.reduce((s, x) => s + x.saldo, 0) / (saldoTotal || 1) * 100 };
 }
 
-/** Ranking de municipalidades por saldo de un año, con su serie de %. */
-export function rankingSaldo(filas: Fila[], anio: number) {
-  const saldoTotal = agregar(filtrar(filas, { anios: [anio] })).saldo;
+export interface FilaRanking {
+  municipalidad: string; agg: Agregado; participacionSaldo: number;
+  serie: { anio: number; porcentaje: number | null }[];
+  registros: number;
+  /** sin-registro: ninguna fila ese año con los filtros aplicados (su saldo
+   *  NO es S/ 0); sin-pim: hay filas pero PIM total 0. */
+  estado: "con-dato" | "sin-registro" | "sin-pim";
+}
+
+/** Ranking de municipalidades por saldo de un año, con su serie de %.
+ *  Aplica de verdad los filtros de tipo de vía y CUI si se pasan; las
+ *  municipalidades sin registro con esos filtros van al final rotuladas
+ *  «sin registro», nunca como saldo S/ 0. */
+export function rankingSaldo(filas: Fila[], anio: number,
+    f: { tipoVia?: string | null; cui?: string | null } = {}): FilaRanking[] {
+  const saldoTotal = agregar(filtrar(filas, { anios: [anio], ...f })).saldo;
   return municipalidadesDe(filas).map((mun) => {
-    const agg = agregar(filtrar(filas, { anios: [anio], municipalidad: mun }));
+    const sel = filtrar(filas, { anios: [anio], municipalidad: mun, ...f });
+    const agg = agregar(sel);
     return { municipalidad: mun, agg,
       participacionSaldo: saldoTotal > 0 ? (100 * agg.saldo) / saldoTotal : 0,
-      serie: seriePorcentaje(filas, { municipalidad: mun }) };
-  }).sort((a, b) => b.agg.saldo - a.agg.saldo);
+      serie: seriePorcentaje(filas, { municipalidad: mun, tipoVia: f.tipoVia }),
+      registros: sel.length,
+      estado: sel.length === 0 ? "sin-registro" as const
+        : agg.pim === 0 ? "sin-pim" as const : "con-dato" as const };
+  }).sort((a, b) =>
+    (a.estado === "sin-registro" ? 1 : 0) - (b.estado === "sin-registro" ? 1 : 0) ||
+    b.agg.saldo - a.agg.saldo ||
+    a.municipalidad.localeCompare(b.municipalidad, "es"));
 }

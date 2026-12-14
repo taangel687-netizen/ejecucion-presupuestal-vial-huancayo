@@ -53,35 +53,52 @@ las reglas no resuelven.
 5. Deploy. Al terminar, abrir la URL pública y verificar:
    tablero con totales 2023-2025, detalle de un proyecto por CUI,
    página de metodología y una pregunta en el chat, por ejemplo
-   «¿Qué porcentaje ejecutó Pilcomayo en 2024?» (debe responder 97,16 %
-   con su fuente). La web es pública sin clave, como se decidió.
+   «¿Qué porcentaje ejecutó Pilcomayo en 2024?» (debe responder 80,97 %
+   con su fuente; el 97,16 % es del proyecto CUI 2468388, no de toda la
+   municipalidad). La web es pública sin clave, como se decidió.
 
-## Archivos que se suben (40)
+## Archivos que se suben (61)
 
 - `.env.example`
 - `.gitignore`
 - `README.md`
 - `RESULTADOS-MATRIZ-30.json`
 - `RESULTADOS-MATRIZ-30.md`
+- `SUBIDA.md`
 - `app/api/consulta/route.ts`
 - `app/api/tablero/route.ts`
 - `app/componentes.tsx`
 - `app/consulta/page.tsx`
+- `app/escenarios/loading.tsx`
+- `app/escenarios/page.tsx`
+- `app/escenarios/simulador.tsx`
 - `app/globals.css`
+- `app/icon.svg`
 - `app/layout.tsx`
+- `app/metodologia/loading.tsx`
 - `app/metodologia/page.tsx`
+- `app/not-found.tsx`
 - `app/page.tsx`
 - `app/proyecto/[cui]/page.tsx`
 - `data/base_consolidada.csv`
+- `lib/agregaciones.ts`
+- `lib/alcance.ts`
 - `lib/antiabuso.ts`
 - `lib/calculos.ts`
 - `lib/catalogo.ts`
+- `lib/conceptos.ts`
 - `lib/consultas.ts`
+- `lib/contexto.ts`
+- `lib/conversacion.ts`
 - `lib/datos.ts`
+- `lib/escenarios.ts`
 - `lib/esquema.ts`
+- `lib/filtros-portada.ts`
 - `lib/formato.ts`
+- `lib/ia-razonamiento.ts`
 - `lib/parser-reglas.ts`
 - `lib/proveedores-ia.ts`
+- `lib/razonamiento.ts`
 - `lib/tipos.ts`
 - `next.config.ts`
 - `package-lock.json`
@@ -91,11 +108,16 @@ las reglas no resuelven.
 - `scripts/importar_base.py`
 - `scripts/referencia_matriz30.py`
 - `supabase/schema.sql`
+- `tests/agregaciones.test.ts`
+- `tests/auditoria.test.ts`
 - `tests/calculos.test.ts`
 - `tests/casos-30.json`
 - `tests/consultas.test.ts`
+- `tests/conversacion.test.ts`
+- `tests/escenarios.test.ts`
 - `tests/fixtures/ejemplo.csv`
 - `tests/parser.test.ts`
+- `tests/razonamiento.test.ts`
 - `tests/referencia-matriz-30.json`
 - `tsconfig.json`
 
@@ -182,3 +204,19 @@ San Agustín 27,92 %, Huasicancha 0,00 % con PIM S/ 42 664 y devengado
 S/ 0, distinto de sin registros). Resto de gráficos revisados: barras de
 concentración, sparklines del ranking y mapa de calor en detalle, sin
 marañas. 112/112 pruebas, build OK, portada local 200.
+
+## v5.3 corrección de auditoría (2026-12-14)
+Textos del flujo real de IA (conversación/conceptos/guardarraíles/seguimiento/
+reglas/Groq planifica y redacta con validación numérica; viajan pregunta y
+resultados agregados, nunca la base completa), guardarraíles antes del
+seguimiento (2022/avance físico/motivos/Provincial/temas ajenos con contexto),
+contexto compuesto con plan completo y tabla Año × Municipalidad por fila,
+filtros de portada validados contra el catálogo, n dinámico de la mediana
+(23/27/26), contraste del mapa de calor >= 4,5:1 en todos los tramos, alias
+ambiguos sano/cajas con contexto, aclaraciones sin «Cómo llegué a esta cifra»,
+ranking con «sin registro» explícito, escenarios a 1 decimal con parseo
+es-PE, ficha de proyecto inexistente con 404 real y metadatos del último
+ejercicio, y accesibilidad (etiqueta visible, foco/aria-live, logo
+aria-hidden, controles max-width 100 %, tablas con scroll enfocables).
+125/125 pruebas, build OK, matriz de 30 verificada en copia temporal
+(24/24, 23/23, 6/6) sin sobrescribir el registro del 2026-12-12.

@@ -1,20 +1,18 @@
 import Link from "next/link";
 import { ANIOS, concentracionSaldo, matrizMunicipalidadAnio,
-  medianaMunicipal, municipalidadesDe, rankingSaldo, seriePorcentaje }
+  medianaMunicipalConN, municipalidadesDe, rankingSaldo, seriePorcentaje }
   from "@/lib/agregaciones";
 import { agregar, filtrar } from "@/lib/calculos";
 import { cargarDatos } from "@/lib/datos";
-import { porcentaje, soles } from "@/lib/formato";
+import { validarFiltrosPortada } from "@/lib/filtros-portada";
+import { nombreLegibleProyecto, porcentaje, soles } from "@/lib/formato";
 import { BarraConcentracion, BarraSegmentada, BarrasAnio,
   CasosExtremos, MapaCalor, Sparkline } from "./componentes";
 export const dynamic = "force-dynamic";
 
 const millones = (n: number) =>
   `S/ ${(n / 1e6).toFixed(1).replace(".", ",")} millones`;
-const cajaOracion = (s: string) => {
-  const t = s.trim().toLowerCase();
-  return t.charAt(0).toUpperCase() + t.slice(1);
-};
+const cajaOracion = nombreLegibleProyecto;
 
 /** Portada v5 (orden de Angel): primero los filtros del explorador,
  *  abiertos y visibles; después los hallazgos con gráficos. «Ver
@@ -30,7 +28,7 @@ export default async function Observatorio({ searchParams }:
     agg: agregar(filtrar(filas, { anios: [anio] })) }));
   const serieAgregada = seriePorcentaje(filas);
   const serieMediana = ANIOS.map((anio) => ({ anio,
-    porcentaje: medianaMunicipal(filas, anio) }));
+    ...medianaMunicipalConN(filas, anio) }));
   const ultimo = agregadoAnio[2].agg;
   const mediana2025 = serieMediana[2].porcentaje;
   const conc2025 = concentracionSaldo(filas, 2025);
@@ -56,16 +54,18 @@ export default async function Observatorio({ searchParams }:
       frase: `Tuvo ${soles(celda("Huasicancha", 2025)!.agg.pim)} de presupuesto y no devengó nada. No es «sin datos»: es cero ejecutado.` },
   ].map((c) => ({ ...c, pct: celda(c.nombre, 2025)!.agg.porcentaje! }));
 
-  // Explorador: primero en la portada, filtros abiertos (v5)
-  const anio = q.anio ? Number(q.anio) : undefined;
-  const municipalidad = q.municipalidad || null;
-  const tipo = q.tipo || null;
-  const cui = q.cui || null;
-  const hayFiltro = Boolean(anio || municipalidad || tipo || cui);
+  // Explorador: primero en la portada, filtros abiertos (v5). Los filtros
+  // se validan contra el catálogo: uno inválido muestra aviso claro y no
+  // se enseñan cifras ni ranking (nunca NaN ni ranking en cero).
+  const { anio, municipalidad, tipo, cui, errores: erroresFiltro } =
+    validarFiltrosPortada(q);
+  const hayFiltro = Boolean(q.anio || q.municipalidad || q.tipo || q.cui);
   const sel = filtrar(filas, { anios: anio ? [anio] : undefined, municipalidad,
     tipoVia: tipo, cui });
   const a = agregar(sel);
-  const ranking = rankingSaldo(filas, anio ?? 2025);
+  // Ranking filtrado de verdad por año, tipo de vía y CUI; la municipalidad
+  // elegida se resalta en el ranking comparativo de las 27 (rotulado).
+  const ranking = rankingSaldo(filas, anio ?? 2025, { tipoVia: tipo, cui });
   const maxSaldoRanking = Math.max(...ranking.map((r) => r.agg.saldo), 1);
   const proyectos = [...sel].sort((x, y) => (y.pim - y.devengado) - (x.pim - x.devengado))
     .slice(0, 50);
@@ -93,19 +93,31 @@ export default async function Observatorio({ searchParams }:
         Filtre por año, municipalidad, tipo de vía y CUI y vea al instante
         las cifras y el ranking por saldo. O pregúntele a la base en lenguaje
         natural en la{" "}
-        <Link href="/consulta">consulta asistida</Link>: la IA solo interpreta
-        la pregunta y la cifra sale de consultas predefinidas, con su fuente.
+        <Link href="/consulta">consulta asistida</Link>: las reglas y la IA
+        (Groq) interpretan su pregunta —en preguntas analíticas la IA
+        también planifica subconsultas y redacta la explicación—, pero
+        cada cifra la calcula el servidor desde la base y la redacción se
+        valida número a número antes de mostrarse, con su fuente.
       </p>
-      {hayFiltro && (
+      {hayFiltro && !erroresFiltro.length && (
         <p className="banda-ambito">
           Ámbito activo: <strong>{ambito}</strong> · {sel.length} registros
           año × CUI. <Link href="/#explorador">Limpiar filtros</Link>
         </p>
       )}
+      {erroresFiltro.length > 0 && (
+        <div className="aviso-filtro" role="alert">
+          <strong>Revise los filtros:</strong>
+          <ul>{erroresFiltro.map((e) => <li key={e}>{e}</li>)}</ul>
+          <p>No se muestran cifras ni ranking con filtros inválidos.{" "}
+            <Link href="/#explorador">Limpiar filtros</Link> o corrija el
+            valor en el formulario.</p>
+        </div>
+      )}
         <div className="herramienta">
           <form className="filtros" method="get" action="/#explorador"
             aria-label="Filtros del explorador">
-            <label>Año<select name="anio" defaultValue={q.anio ?? ""}>
+            <label>Año<select name="anio" defaultValue={anio ?? ""}>
               <option value="">2023–2025</option><option>2023</option>
               <option>2024</option><option>2025</option>
             </select></label>
@@ -118,11 +130,12 @@ export default async function Observatorio({ searchParams }:
               <option value="urbana">Urbana</option>
               <option value="vecinal">Vecinal</option>
             </select></label>
-            <label>CUI<input name="cui" defaultValue={cui ?? ""} inputMode="numeric"
+            <label>CUI<input name="cui" defaultValue={q.cui ?? ""} inputMode="numeric"
               pattern="[0-9]{7}" placeholder="7 dígitos" /></label>
             <button type="submit">Aplicar filtros</button>
             <Link className="enlace-limpiar" href="/#explorador">Limpiar</Link>
           </form>
+          {!erroresFiltro.length && <>
           <p className="ambito">Ámbito mostrado: <strong>{ambito}</strong> ·{" "}
             {sel.length} registros año × CUI.</p>
           <div className="resumen-cifras" aria-label="Indicadores del ámbito">
@@ -145,10 +158,25 @@ export default async function Observatorio({ searchParams }:
               <div className="cifra">{a.nProyectos}</div>
               <div className="nota">Códigos únicos de inversión</div></div>
           </div>
+          </>}
         </div>
 
+        {!erroresFiltro.length && <>
         <h3>Ranking por saldo {anio ?? 2025}: a quién mirar primero</h3>
-        <div className="envoltura-tabla"><table className="ranking">
+        <p className="ambito">
+          Ranking comparativo de las 27 municipalidades distritales en{" "}
+          {anio ?? 2025}
+          {tipo ? `, solo vías ${tipo}s` : ", vías urbanas y vecinales"}
+          {cui ? `, solo el CUI ${cui}` : ""}
+          {municipalidad
+            ? `; ${municipalidad} va resaltada y las cifras de arriba son solo de ella`
+            : ""}
+          . «Sin registro» significa que ese año no tuvo proyectos viales
+          con esos filtros: no es un saldo de S/ 0.
+        </p>
+        <div className="envoltura-tabla" tabIndex={0} role="region"
+          aria-label={`Ranking por saldo ${anio ?? 2025} (tabla con desplazamiento horizontal)`}>
+        <table className="ranking">
           <caption className="solo-lectores">
             Municipalidades ordenadas por saldo por devengar en {anio ?? 2025},
             con su trayectoria de ejecución 2023 a 2025
@@ -160,19 +188,28 @@ export default async function Observatorio({ searchParams }:
             <th scope="col" className="num">PIM {anio ?? 2025}</th></tr></thead>
           <tbody>
             {ranking.map((r, i) => (
-              <tr key={r.municipalidad} data-municipalidad={r.municipalidad}>
-                <td className="posicion">{i + 1}</td>
+              <tr key={r.municipalidad} data-municipalidad={r.municipalidad}
+                className={municipalidad === r.municipalidad ? "resaltada" : undefined}>
+                <td className="posicion">{r.estado === "sin-registro" ? "—" : i + 1}</td>
                 <td><Link href={`/?municipalidad=${encodeURIComponent(r.municipalidad)}&anio=${anio ?? 2025}#explorador`}>
                   {r.municipalidad}</Link></td>
-                <td>{soles(r.agg.saldo)}{" "}
-                  <span className="escala-cifra">
-                    ({r.participacionSaldo.toFixed(1).replace(".", ",")} % del saldo)</span>
-                  <span className="barra-saldo" aria-hidden="true">
-                    <span style={{ width: `${Math.max(0, 100 * r.agg.saldo / maxSaldoRanking)}%` }} />
-                  </span></td>
+                {r.estado === "sin-registro" ? (
+                  <td><span className="sin-registro">sin registro</span></td>
+                ) : (
+                  <td>{soles(r.agg.saldo)}{" "}
+                    <span className="escala-cifra">
+                      ({r.participacionSaldo.toFixed(1).replace(".", ",")} % del saldo)</span>
+                    <span className="barra-saldo" aria-hidden="true">
+                      <span style={{ width: `${Math.max(0, 100 * r.agg.saldo / maxSaldoRanking)}%` }} />
+                    </span></td>
+                )}
                 <td><Sparkline serie={r.serie} nombre={r.municipalidad} /></td>
-                <td className="num">{porcentaje(r.agg.porcentaje)}</td>
-                <td className="num">{soles(r.agg.pim)}</td>
+                <td className="num">{r.estado === "sin-registro"
+                  ? <span className="sin-registro">sin registro</span>
+                  : porcentaje(r.agg.porcentaje)}</td>
+                <td className="num">{r.estado === "sin-registro"
+                  ? <span className="sin-registro">sin registro</span>
+                  : soles(r.agg.pim)}</td>
               </tr>
             ))}
           </tbody>
@@ -181,7 +218,8 @@ export default async function Observatorio({ searchParams }:
         <details className="cifras-exactas">
           <summary>Ver proyectos del ámbito (hasta 50, por mayor saldo)</summary>
           {proyectos.length ? (
-            <div className="envoltura-tabla"><table>
+            <div className="envoltura-tabla" tabIndex={0} role="region"
+              aria-label="Proyectos del ámbito (tabla con desplazamiento horizontal)"><table>
               <thead><tr><th scope="col">Año</th><th scope="col">CUI</th>
                 <th scope="col">Proyecto</th><th scope="col">Municipalidad</th>
                 <th scope="col">Vía</th><th scope="col" className="num">PIM</th>
@@ -205,6 +243,7 @@ export default async function Observatorio({ searchParams }:
               Ajuste los filtros o limpie la búsqueda para ver todo el periodo.</div>
           )}
         </details>
+        </>}
     </section>
 
     <section className="historia" id="resumen">
@@ -218,7 +257,8 @@ export default async function Observatorio({ searchParams }:
         </div>
         <div>
           <div className="cifra-grande">{porcentaje(mediana2025)}</div>
-          <p>ejecutó la municipalidad mediana en 2025: el distrito típico
+          <p>ejecutó la municipalidad mediana en 2025 (n = {serieMediana[2].n}{" "}
+            municipalidades con PIM mayor que cero): el distrito típico
             va mejor que el promedio provincial</p>
         </div>
         <div>
@@ -296,7 +336,8 @@ export default async function Observatorio({ searchParams }:
       </div>
       <details className="detalle">
         <summary>Ver detalle: tabla por tipo de vía y los cinco proyectos del saldo 2025</summary>
-        <div className="envoltura-tabla"><table>
+        <div className="envoltura-tabla" tabIndex={0} role="region"
+          aria-label="Ejecución por tipo de vía y año (tabla con desplazamiento horizontal)"><table>
           <caption className="solo-lectores">Ejecución por tipo de vía y año</caption>
           <thead><tr><th scope="col">Año</th><th scope="col">Tipo de vía</th>
             <th scope="col" className="num">PIM</th>

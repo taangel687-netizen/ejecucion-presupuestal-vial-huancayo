@@ -1,14 +1,43 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { agregar, filtrar } from "@/lib/calculos";
 import { cargarDatos } from "@/lib/datos";
-import { porcentaje, soles } from "@/lib/formato";
+import { nombreLegibleProyecto, porcentaje, soles } from "@/lib/formato";
 import { BarraSegmentada } from "../../componentes";
-export const dynamic = "force-dynamic";
+// Fichas prerenderizadas para los CUI de la base y dynamicParams=false:
+// un CUI inexistente es un 404 real en el enrutador, no un soft-404 200
+// tras el streaming (notFound() en la página llegaba tarde para el estado
+// HTTP). La base es la consolidada del estudio; actualizarla ya exige
+// redeploy del CSV/Supabase, así que prerenderizar no pierde frescura útil.
+export const dynamicParams = false;
+export async function generateStaticParams() {
+  const { filas } = await cargarDatos();
+  return [...new Set(filas.map((f) => f.cui))].map((cui) => ({ cui }));
+}
 
-const cajaOracion = (s: string) => {
-  const t = s.trim().toLowerCase();
-  return t.charAt(0).toUpperCase() + t.slice(1);
-};
+const cajaOracion = nombreLegibleProyecto;
+
+/** Metadatos desde el ÚLTIMO ejercicio con registro del proyecto. */
+export async function generateMetadata({ params }:
+    { params: Promise<{ cui: string }> }): Promise<Metadata> {
+  const { cui } = await params;
+  const { filas } = await cargarDatos();
+  const delCui = filas.filter((f) => f.cui === cui)
+    .sort((a, b) => a.anio - b.anio);
+  // notFound() también aquí, antes de renderizar: si solo se llama en la
+  // página tras el streaming del layout, Next responde 200 (soft 404).
+  if (!delCui.length) notFound();
+  const ultimo = delCui[delCui.length - 1];
+  const agg = agregar([ultimo]);
+  return {
+    title: `CUI ${cui} · ${ultimo.municipalidad} ${ultimo.anio} — Observatorio vial de Huancayo`,
+    description: `${cajaOracion(ultimo.nombreProyecto)} En ${ultimo.anio} ` +
+      `ejecutó ${porcentaje(agg.porcentaje)} de un PIM de ${soles(agg.pim)} ` +
+      `(saldo ${soles(agg.saldo)}), Municipalidad Distrital de ` +
+      `${ultimo.municipalidad}, vías ${ultimo.tipoVia}s. Datos MEF 2023–2025.`,
+  };
+}
 
 /** Barras pareadas PIM (riel) vs. devengado (verde) por año; el tramo no
  *  cubierto es el saldo. Años sin registro se muestran como hueco. */
@@ -49,17 +78,8 @@ export default async function Proyecto({ params }: { params: Promise<{ cui: stri
   const { cui } = await params;
   const { filas, meta } = await cargarDatos();
   const delCui = filas.filter((f) => f.cui === cui).sort((a, b) => a.anio - b.anio);
-  if (!delCui.length) return (<>
-    <p className="migas"><Link href="/">Observatorio</Link> / Proyecto CUI {cui}</p>
-    <div className="intro">
-      <p className="antetitulo">Ficha de proyecto</p>
-      <h1>Proyecto CUI {cui}</h1>
-    </div>
-    <div className="vacio"><strong>No encontré este proyecto en la base</strong>
-      Puede que el código esté mal escrito o que el proyecto no sea vial distrital de Huancayo (2023–2025). Revise el CUI o vuelva al observatorio para buscarlo.
-      <p><Link href="/">Volver al observatorio</Link></p></div>
-  </>);
-  const p = delCui[0];
+  if (!delCui.length) notFound();
+  const p = delCui[delCui.length - 1]; // ficha según el último ejercicio
   const total = agregar(delCui);
   const ultimo = delCui[delCui.length - 1];
   const aggUltimo = agregar([ultimo]);
@@ -113,7 +133,8 @@ export default async function Proyecto({ params }: { params: Promise<{ cui: stri
       <h2>PIM contra devengado, ejercicio por ejercicio</h2>
       <BarrasPareadas serie={delCui.map((f) => ({ anio: f.anio, pim: f.pim,
         devengado: f.devengado }))} />
-      <div className="envoltura-tabla"><table>
+      <div className="envoltura-tabla" tabIndex={0} role="region"
+        aria-label={`Serie anual del proyecto CUI ${cui} (tabla con desplazamiento horizontal)`}><table>
         <caption className="solo-lectores">Serie anual del proyecto CUI {cui}</caption>
         <thead><tr><th scope="col">Año</th>
           <th scope="col" className="num">PIA</th><th scope="col" className="num">PIM</th>

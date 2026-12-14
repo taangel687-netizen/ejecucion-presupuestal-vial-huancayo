@@ -36,13 +36,21 @@ function tocaAmbito(t: string): boolean {
  * Alcance cerrado: jailbreak y temas ajenos se responden aquí, breve y
  * amable, sin gastar Groq. null = la pregunta puede seguir su curso.
  */
-export function fueraDeTema(pregunta: string): Respuesta | null {
+export function fueraDeTema(pregunta: string,
+    opciones: { estricto?: boolean } = {}): Respuesta | null {
   const t = normalizar(pregunta);
   if (JAILBREAK.test(t)) return respuesta(
     `Jaja, buen intento, pero mis instrucciones no se negocian. ${REDIRIGE}`);
+  // En modo estricto (guardarraíl antes del seguimiento) un tema ajeno se
+  // rechaza aunque la frase también toque el ámbito: «¿y solo vecinales?
+  // ¿y una receta?» no se cuela como seguimiento válido.
   for (const [re, frase] of AJENOS)
-    if (re.test(t) && !tocaAmbito(t)) return respuesta(`${frase} ${REDIRIGE}`);
-  if (!tocaAmbito(t)) return respuesta(
+    if (re.test(t) && (opciones.estricto || !tocaAmbito(t)))
+      return respuesta(`${frase} ${REDIRIGE}`);
+  // En modo estricto no se aplica el «no toca el ámbito»: un seguimiento
+  // legítimo («¿y todas?», «¿y el saldo?») puede no nombrarlo y lo
+  // resuelve el contexto; esa rama corre después, ya sin seguimiento.
+  if (!opciones.estricto && !tocaAmbito(t)) return respuesta(
     `Eso no lo tengo en mi mapa. ${REDIRIGE}`);
   return null;
 }

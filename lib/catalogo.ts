@@ -57,18 +57,39 @@ export type TipoVia = (typeof TIPOS_VIA)[number];
 export const GRUPO_FUNCIONAL: Record<TipoVia, string> = { urbana: "0074", vecinal: "0066" };
 
 export function normalizar(s: string): string {
-  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  // La ñ se conserva: «Saño» (distrito) no es «sano» (saludable).
+  return s.toLowerCase().replace(/ñ/g, "\uE000").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/\uE000/g, "ñ")
+    .replace(/[^a-zñ0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 }
+/** Alias que también son palabras comunes («sano» = saludable, «cajas» =
+ *  recipientes): solo cuentan como municipalidad con contexto municipal o
+ *  distrital pegado («municipalidad de Sano», «distrito de Cajas»,
+ *  «Cajas distrito»). «Saño» con ñ y «San Agustín de Cajas» no son ambiguos. */
+const ALIAS_AMBIGUOS = new Set(["sano", "cajas"]);
+function aliasAmbiguoConContexto(textoNorm: string, alias: string): number {
+  const re = new RegExp(
+    `\\b(?:municipalidad|municipal|distrito|distrital)(?:\\s+distrital)?\\s+de\\s+${alias}\\b` +
+    `|\\b${alias}\\s+(?:distrito|distrital)\\b`);
+  const m = textoNorm.match(re);
+  return m?.index ?? -1;
+}
+
 /** Busca municipalidades mencionadas en texto ya normalizado (con o sin
- *  tildes: la comparación es sobre la forma normalizada de ambos lados). */
+ *  tildes: la comparación es sobre la forma normalizada de ambos lados).
+ *  normalizar() conserva la ñ: «Saño» resuelve siempre; «sano» a secas
+ *  no, y exige contexto municipal/distrital. */
 export function buscarMunicipalidades(textoNorm: string): Municipalidad[] {
   const halladas: { mun: Municipalidad; pos: number }[] = [];
   for (const mun of MUNICIPALIDADES) {
     const claves = [normalizar(mun.distrito), ...mun.alias.map(normalizar)];
     let pos = -1;
-    for (const c of claves) { const i = ` ${textoNorm} `.indexOf(` ${c} `);
-      if (i >= 0 && (pos < 0 || i < pos)) pos = i; }
+    for (const c of claves) {
+      const i = ALIAS_AMBIGUOS.has(c)
+        ? aliasAmbiguoConContexto(textoNorm, c)
+        : ` ${textoNorm} `.indexOf(` ${c} `);
+      if (i >= 0 && (pos < 0 || i < pos)) pos = i;
+    }
     if (pos >= 0) halladas.push({ mun, pos });
   }
   return halladas.sort((a, b) => a.pos - b.pos).map((h) => h.mun);

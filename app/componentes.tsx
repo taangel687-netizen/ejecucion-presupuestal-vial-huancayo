@@ -12,8 +12,8 @@ export function Logo({ tamano = 46, claro = true }: { tamano?: number; claro?: b
   const ocre = claro ? "#D9A441" : "#B5761B";
   const rio = claro ? "#7FA08F" : "#3E5C50";
   return (
-    <svg width={tamano} height={tamano} viewBox="0 0 64 64" role="img"
-      aria-label="Corte del valle del Mantaro: laderas escalonadas y fondo de valle">
+    <svg width={tamano} height={tamano} viewBox="0 0 64 64"
+      aria-hidden="true" focusable="false">
       <path d="M6 20 H16 V30 H24 V40 H40 V30 H48 V14 H58" fill="none"
         stroke={perfil} strokeWidth="5" strokeLinejoin="miter" strokeLinecap="square" />
       <rect x="21.5" y="37.5" width="21" height="5" fill={ocre} />
@@ -111,11 +111,26 @@ export function BarraConcentracion({ anio, segmentos, saldoTotal }: {
   );
 }
 
-function fondoCelda(pct: number): string {
-  const t = Math.min(100, Math.max(0, pct)) / 100;
-  const a = [244, 238, 227], b = [62, 92, 80];
-  const c = a.map((v, i) => Math.round(v + (b[i] - v) * t * 0.82));
-  return `rgb(${c[0]},${c[1]},${c[2]})`;
+/** Tramos discretos del mapa de calor con contraste texto/fondo >= 4,5:1
+ *  en TODOS los tramos (verificado con la fórmula WCAG de luminancia
+ *  relativa; la interpolación continua anterior caía a 2,8–4,2:1 entre
+ *  73 % y 100 % con texto claro). Tramos claros con texto basalto
+ *  #2A251F: 13,15 / 11,75 / 10,55 / 8,89 : 1. Tramos oscuros con texto
+ *  papel #F4EEE3: 6,38 / 8,37 / 10,59 : 1. El salto de luminancia entre
+ *  70 % y 71 % es deliberado: ningún fondo intermedio admite texto
+ *  oscuro ni claro a 4,5:1. */
+export const TRAMOS_CALOR: { hasta: number; fondo: string; texto: string }[] = [
+  { hasta: 25, fondo: "#F4EEE3", texto: "#2A251F" },
+  { hasta: 40, fondo: "#DCE5D8", texto: "#2A251F" },
+  { hasta: 55, fondo: "#CBDCC6", texto: "#2A251F" },
+  { hasta: 70, fondo: "#B9CBB8", texto: "#2A251F" },
+  { hasta: 85, fondo: "#3E5C50", texto: "#F4EEE3" },
+  { hasta: 95, fondo: "#2F4A3F", texto: "#F4EEE3" },
+  { hasta: 100, fondo: "#223A31", texto: "#F4EEE3" },
+];
+export function estiloCeldaCalor(pct: number): { background: string; color: string } {
+  const t = TRAMOS_CALOR.find((x) => pct <= x.hasta) ?? TRAMOS_CALOR[TRAMOS_CALOR.length - 1];
+  return { background: t.fondo, color: t.texto };
 }
 
 /** Mapa de calor municipalidad × año (tabla accesible). Sin registro y
@@ -123,7 +138,8 @@ function fondoCelda(pct: number): string {
 export function MapaCalor({ filas }: { filas: FilaMatriz[] }) {
   const maxPim = Math.max(...filas.map((f) => f.total.pim), 1);
   return (
-    <div className="envoltura-tabla">
+    <div className="envoltura-tabla" tabIndex={0} role="region"
+      aria-label="Mapa de calor: porcentaje de ejecución por municipalidad y año (tabla con desplazamiento horizontal)">
       <table className="mapa-calor">
         <caption className="solo-lectores">
           Porcentaje de ejecución por municipalidad y año, 2023 a 2025.
@@ -145,8 +161,7 @@ export function MapaCalor({ filas }: { filas: FilaMatriz[] }) {
               </th>
               {f.celdas.map((c) => c.estado === "con-dato" ? (
                 <td key={c.anio} className="num celda-calor"
-                  style={{ background: fondoCelda(c.agg.porcentaje!),
-                    color: c.agg.porcentaje! > 72 ? "#F4EEE3" : "#2A251F" }}
+                  style={estiloCeldaCalor(c.agg.porcentaje!)}
                   title={`${f.municipalidad} ${c.anio}: PIM ${soles(c.agg.pim)}, devengado ${soles(c.agg.devengado)}, saldo ${soles(c.agg.saldo)}`}>
                   {porcentaje(c.agg.porcentaje)}
                 </td>
@@ -177,7 +192,7 @@ export function MapaCalor({ filas }: { filas: FilaMatriz[] }) {
  *  grande al final. Sin líneas cruzadas: se entiende en 5 segundos. */
 export function BarrasAnio({ agregado, medianaSerie }: {
   agregado: { anio: number; porcentaje: number | null }[];
-  medianaSerie: { anio: number; porcentaje: number | null }[];
+  medianaSerie: { anio: number; porcentaje: number | null; n?: number }[];
 }) {
   const fila = (rotulo: string, pct: number | null, clase: string) => (
     <div className="barra-anio-fila">
@@ -192,18 +207,21 @@ export function BarrasAnio({ agregado, medianaSerie }: {
   return (
     <div className="barras-anio" role="img"
       aria-label={`Ejecución por año. Provincia y municipalidad mediana: ${agregado.map((a, i) =>
-        `${a.anio}, provincia ${porcentaje(a.porcentaje)}, mediana ${porcentaje(medianaSerie[i]?.porcentaje)}`).join("; ")}`}>
+        `${a.anio}, provincia ${porcentaje(a.porcentaje)}, mediana ${porcentaje(medianaSerie[i]?.porcentaje)}` +
+        (medianaSerie[i]?.n ? ` (n = ${medianaSerie[i].n} municipalidades con PIM mayor que cero)` : "")).join("; ")}`}>
       {agregado.map((a, i) => (
         <div className="barra-anio-grupo" key={a.anio}>
           <div className="barra-anio-anio">{a.anio}</div>
           {fila("Provincia", a.porcentaje, "provincia")}
-          {fila("Municipalidad mediana", medianaSerie[i]?.porcentaje ?? null, "mediana")}
+          {fila(`Municipalidad mediana${medianaSerie[i]?.n ? ` (n = ${medianaSerie[i].n})` : ""}`,
+            medianaSerie[i]?.porcentaje ?? null, "mediana")}
         </div>
       ))}
       <p className="barras-anio-nota">
         La barra ocre es toda la provincia junta; la verde, el distrito del
-        medio. La provincia va más baja porque unos pocos presupuestos
-        grandes con saldo la arrastran.
+        medio entre las municipalidades con PIM mayor que cero ese año
+        (n = 23 en 2023, 27 en 2024 y 26 en 2025). La provincia va más baja
+        porque unos pocos presupuestos grandes con saldo la arrastran.
       </p>
     </div>
   );

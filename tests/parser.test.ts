@@ -75,14 +75,17 @@ test("indicadores PIA/PIM/devengado/saldo", () => {
   assert.equal(parsear("saldo sin ejecutar de Sicaya en 2024").indicador, "saldo");
 });
 
-test("las 27 sin tildes (Saño como Sano, Huancán como Huancan)", () => {
+test("las 26 sin tildes; Saño con ñ (M1: «sano» a secas es ambiguo)", () => {
   const sinTildes = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  for (const mun of MUNICIPALIDADES) {
+  for (const mun of MUNICIPALIDADES.filter((m) => m.distrito !== "Saño")) {
     const c = parsear(`¿Qué porcentaje ejecutó ${sinTildes(mun.distrito)} en 2024?`);
     assert.equal(c.municipalidad, mun.distrito, mun.distrito);
   }
   assert.equal(parsear("porcentaje de Saño en 2024").municipalidad, "Saño");
-  assert.equal(parsear("porcentaje de Sano en 2024").municipalidad, "Saño");
+  // «sano» sin contexto municipal/distrital no resuelve a Saño (M1)
+  assert.equal(parsear("porcentaje de Sano en 2024").municipalidad, null);
+  assert.equal(
+    parsear("porcentaje de la municipalidad de Sano en 2024").municipalidad, "Saño");
 });
 test("Provincial de Huancayo: fuera de alcance explícito, sin cifra", () => {
   const c = parsear("¿Cuánto devengó la Municipalidad Provincial de Huancayo en proyectos viales en 2024?");

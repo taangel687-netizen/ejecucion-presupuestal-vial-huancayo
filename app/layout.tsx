@@ -53,9 +53,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <div className="envoltura columnas">
             <div>
               <p className="pie-marca"><Logo tamano={34} /> Observatorio vial · Huancayo</p>
-              <p>Prototipo de tesis. La inteligencia artificial solo interpreta la
-                pregunta; toda cifra proviene de consultas predefinidas sobre la
-                base consolidada del estudio. No mide avance físico de obra ni
+              <p>Prototipo de tesis. Las reglas y la IA interpretan la pregunta
+                —en preguntas analíticas la IA también planifica subconsultas y
+                redacta sobre resultados ya calculados, con validación
+                numérica—; toda cifra la calcula el servidor desde la base
+                consolidada del estudio. No mide avance físico de obra ni
                 causas de la ejecución. Los escenarios 2026 son exploratorios y
                 están fuera del alcance evaluado.</p>
             </div>

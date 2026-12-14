@@ -61,7 +61,7 @@ export function parsear(pregunta: string): Consulta {
   // "Huancayo" a secas: ambiguo provincia vs distrito capital (salvo ámbito total explícito)
   const ambitoTotal = /\b(distritales|ambito|27|todas|en conjunto)\b/.test(t);
   if (!munis.length && /\bhuancayo\b/.test(t) && !ambitoTotal) {
-    c.aclaracion = "«Huancayo» me deja en duda: puede ser la provincia entera o el distrito capital, que administra la Municipalidad Provincial y no está en esta base. ¿Me precisa la municipalidad distrital (o el total de las 27), el año y la cifra que quiere ver?";
+    c.aclaracion = "«Huancayo» me deja en duda: puede ser la provincia entera o el distrito capital, que administra la Municipalidad Provincial y no está en esta base. ¿Me precisa la municipalidad distrital (o el total de las 27), el año (2023, 2024 o 2025) y el indicador que quiere ver (porcentaje de ejecución, devengado, PIM o saldo)?";
     c.confianza = 0.9; return c;
   }
 

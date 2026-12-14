@@ -107,7 +107,12 @@ export function validarRedaccion(texto: string, resultados: string): boolean {
     numeros.every(coincide);
 }
 
-/** Une subresultados en una respuesta compuesta (plantilla si no hay IA). */
+/** Une subresultados en una respuesta compuesta (plantilla si no hay IA).
+ *  La tabla compuesta lleva columna Año y Municipalidad EN CADA FILA,
+ *  derivadas de la subconsulta que produjo la fila, para que una
+ *  comparación 2 municipalidades × 2 años se lea sin adivinar qué fila
+ *  es de quién. El plan completo viaja en la respuesta para que el
+ *  seguimiento conserve todas las municipalidades y años. */
 export function componerRespuesta(sub: Respuesta[], pasos: string[],
     via: Respuesta["via"], redaccion: string | null): Respuesta {
   const resultados = sub.map((r) =>
@@ -116,18 +121,40 @@ export function componerRespuesta(sub: Respuesta[], pasos: string[],
     ? redaccion
     : sub.map((r) => r.texto).join(" ");
   const primera = sub[0];
-  // Tabla compuesta: filas de todas las subconsultas (no solo la primera),
-  // para que la comparación se vea completa.
   const conTabla = sub.filter((r) => r.tabla);
-  const tabla = conTabla.length ? {
-    encabezados: conTabla[0].tabla!.encabezados,
-    filas: [...new Map(conTabla.flatMap((r) => r.tabla!.filas)
-      .map((f) => [f.join("|"), f])).values()],
-  } : null;
+  let tabla: Respuesta["tabla"] = null;
+  if (conTabla.length) {
+    const resto = [...new Set(conTabla.flatMap((r) => r.tabla!.encabezados))]
+      .filter((h) => h !== "Ámbito");
+    const filasTabla: string[][] = [];
+    for (const r of conTabla) {
+      const c = r.consulta;
+      for (const fila of r.tabla!.filas) {
+        const ambito = fila[r.tabla!.encabezados.indexOf("Ámbito")] ?? "";
+        const anio = c?.anios.length ? c.anios.join(", ")
+          : /^\d{4}$/.test(ambito) ? ambito : r.periodo;
+        const municipalidad = c?.municipalidades?.length
+          ? c.municipalidades.join(", ")
+          : c?.municipalidad2
+            ? `${c.municipalidad} y ${c.municipalidad2}`
+            : c?.municipalidad
+              ?? (r.operacion === "Q04" && ambito ? ambito
+                : "27 municipalidades distritales");
+        filasTabla.push([anio, municipalidad, ambito,
+          ...resto.map((h) => {
+            const i = r.tabla!.encabezados.indexOf(h);
+            return i >= 0 ? fila[i] ?? "—" : "—";
+          })]);
+      }
+    }
+    tabla = { encabezados: ["Año", "Municipalidad", "Ámbito", ...resto],
+      filas: [...new Map(filasTabla.map((f) => [f.join("|"), f])).values()] };
+  }
   return { texto, operacion: primera.operacion, via,
     filtros: [...new Set(sub.map((r) => r.filtros))].join(" · "),
     periodo: [...new Set(sub.map((r) => r.periodo))].join(", "),
     unidad: primera.unidad, fuente: primera.fuente,
     tabla, enlaceTablero: primera.enlaceTablero,
-    razonamiento: pasos, consulta: primera.consulta ?? null };
+    razonamiento: pasos, consulta: primera.consulta ?? null,
+    plan: sub.map((r) => r.consulta).filter(Boolean) as Consulta[] };
 }

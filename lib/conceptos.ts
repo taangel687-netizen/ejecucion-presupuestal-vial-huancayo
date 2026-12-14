@@ -1,4 +1,4 @@
-import { medianaMunicipal } from "./agregaciones";
+import { medianaMunicipalConN } from "./agregaciones";
 import { agregar, filtrar } from "./calculos";
 import { normalizar } from "./catalogo";
 import type { MetaDatos } from "./consultas";
@@ -20,6 +20,11 @@ const base = (meta: MetaDatos, texto: string, paso: string): Respuesta => ({
 export function responderConcepto(pregunta: string, filas: Fila[],
     meta: MetaDatos): Respuesta | null {
   const t = normalizar(pregunta);
+  // Un año fuera de 2023–2025 no se «explica» como concepto: lo rechaza el
+  // guardarraíl de alcance que corre después en la ruta.
+  const aniosFuera = [...t.matchAll(/\b(19|20)\d{2}\b/g)]
+    .map((x) => Number(x[0])).filter((a) => ![2023, 2024, 2025].includes(a));
+  if (aniosFuera.length) return null;
   const pil = agregar(filtrar(filas, { anios: [2024], municipalidad: "Pilcomayo" }));
   const ejemplo = `Ejemplo real, Pilcomayo en 2024: PIA ${soles(pil.pia)}, ` +
     `PIM ${soles(pil.pim)}, devengado ${soles(pil.devengado)}, ` +
@@ -29,18 +34,21 @@ export function responderConcepto(pregunta: string, filas: Fila[],
   if (/\b(mediana)\b/.test(t) && /\b(agregado|promedio|provincia|menor|mayor|diferencia|por que)\b/.test(t)) {
     const anio = [2023, 2024, 2025].find((a) => t.includes(String(a))) ?? 2025;
     const agg = agregar(filtrar(filas, { anios: [anio] }));
-    const med = medianaMunicipal(filas, anio);
+    const { porcentaje: med, n } = medianaMunicipalConN(filas, anio);
     const top = [...new Set(filas.filter((f) => f.anio === anio).map((f) => f.municipalidad))]
       .map((mun) => ({ mun, a: agregar(filtrar(filas, { anios: [anio], municipalidad: mun })) }))
       .sort((x, y) => y.a.saldo - x.a.saldo).slice(0, 3);
     const r = base(meta,
       `Porque miden cosas distintas. El agregado de ${anio} es ` +
-      `${porcentaje(agg.porcentaje)}: suma el devengado de los 27 distritos ` +
-      `(${soles(agg.devengado)}) y lo divide entre su PIM total ` +
+      `${porcentaje(agg.porcentaje)}: suma el devengado registrado ese año ` +
+      `(${soles(agg.devengado)}) y lo divide entre el PIM total ` +
       `(${soles(agg.pim)}), así que los distritos con presupuestos grandes ` +
       `pesan más. La mediana es ${porcentaje(med)}: es la municipalidad ` +
-      `del medio cuando se ordenan las 27 por su porcentaje, sin importar ` +
-      `su tamaño. Si los distritos grandes ejecutan menos, el agregado ` +
+      `del medio cuando se ordenan las ${n} municipalidades con PIM mayor ` +
+      `que cero en ${anio} (n = ${n} de las 27 distritales; las demás no ` +
+      `tuvieron registro vial con PIM mayor que cero ese año) por su ` +
+      `porcentaje, sin importar su tamaño. Si los distritos grandes ` +
+      `ejecutan menos, el agregado ` +
       `queda por debajo de la mediana, como pasa en ${anio}: solo ` +
       `${top.map((x) => x.mun).join(", ")} concentran ` +
       `${soles(top.reduce((s, x) => s + x.a.saldo, 0))} del saldo de ` +

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Respuesta } from "@/lib/tipos";
 
 const SUGERIDAS = ["¿Qué porcentaje ejecutó Pilcomayo en 2024?",
@@ -26,12 +26,22 @@ export default function Consulta() {
   const [pregunta, setPregunta] = useState("");
   const [historial, setHistorial] = useState<{ p: string; r?: Respuesta; error?: string }[]>([]);
   const [cargando, setCargando] = useState(false);
+  const ultimaRespuesta = useRef<HTMLElement | null>(null);
+  const yaRespondio = useRef(false);
+  // Al llegar una respuesta nueva, el foco va a ella (no en la carga inicial)
+  // para que quien navega con teclado o lector de pantalla la encuentre.
+  useEffect(() => {
+    if (!historial.length) return;
+    if (yaRespondio.current) ultimaRespuesta.current?.focus({ preventScroll: false });
+    yaRespondio.current = true;
+  }, [historial.length]);
   async function preguntar(texto: string) {
     const p = texto.trim(); if (!p || cargando) return;
     setCargando(true);
     try {
       const historialEnvio = historial.slice(-4)
-        .map((h) => ({ pregunta: h.p, consulta: h.r?.consulta ?? null }));
+        .map((h) => ({ pregunta: h.p, consulta: h.r?.consulta ?? null,
+          plan: h.r?.plan ?? null }));
       const res = await fetch("/api/consulta", { method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pregunta: p, historial: historialEnvio }) });
@@ -65,7 +75,8 @@ export default function Consulta() {
         <button key={e} type="button" className="secundario" disabled={cargando}
           onClick={() => preguntar(e)}>{e}</button>))}</div>
       <form className="pregunta" onSubmit={(e) => { e.preventDefault(); preguntar(pregunta); }}>
-        <label className="saltar" htmlFor="campo-pregunta">Escriba su pregunta</label>
+        <label className="etiqueta-pregunta" htmlFor="campo-pregunta">
+          Escriba su pregunta</label>
         <input id="campo-pregunta" value={pregunta} maxLength={300}
           placeholder="¿Cuánto devengó Sicaya en vías vecinales en 2024?"
           onChange={(e) => setPregunta(e.target.value)} />
@@ -77,13 +88,17 @@ export default function Consulta() {
           Entendiendo su pregunta y buscando en la base…</p>)}
     </div>
 
-    <div aria-live="polite">
-      {historial.map((h, i) => (<article className="respuesta" key={i}>
+    <div role="log" aria-live="polite" aria-label="Respuestas del asistente">
+      {historial.map((h, i) => (
+      <article className="respuesta" key={i} tabIndex={-1}
+        ref={i === historial.length - 1 ? ultimaRespuesta : undefined}
+        aria-label={`Respuesta ${i + 1} del asistente`}>
         <p className="pregunta-texto"><strong>Usted:</strong> {h.p}</p>
         {h.error && <p className="error" role="alert">{h.error}</p>}
         {h.r && <>
           <p className="texto">{h.r.texto}</p>
-          {h.r.tabla && <div className="envoltura-tabla"><table>
+          {h.r.tabla && <div className="envoltura-tabla" tabIndex={0} role="region"
+            aria-label="Tabla de resultados (con desplazamiento horizontal)"><table>
             <thead><tr>{h.r.tabla.encabezados.map((e, k) => (
               <th key={e} scope="col"
                 className={h.r!.tabla!.filas.some((f) => esNumerica(f[k] ?? "")) && k > 0
@@ -96,7 +111,8 @@ export default function Consulta() {
             {h.r.ejemplos.map((e) => (
               <button key={e} type="button" className="secundario" disabled={cargando}
                 onClick={() => preguntar(e)}>{e}</button>))}</div>}
-          {h.r.via !== "conversacion" && h.r.filtros && (
+          {h.r.operacion !== "Q08" && h.r.via !== "conversacion" &&
+            h.r.via !== "aclaracion" && h.r.filtros && (
             <details className="trazabilidad-compacta">
               <summary>Cómo llegué a esta cifra · {h.r.filtros} · {h.r.periodo}
                 {VIA[h.r.via] ? ` · ${VIA[h.r.via]}` : ""}</summary>

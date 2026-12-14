@@ -30,6 +30,10 @@ export interface Respuesta {
   ejemplos?: string[];
   /** Consulta estructurada ejecutada; la UI la devuelve para seguimientos. */
   consulta?: Consulta | null;
+  /** Plan completo cuando la respuesta compuso varias subconsultas
+   *  (comparación 2 municipalidades × 2 años, etc.): el seguimiento se
+   *  resuelve contra TODAS, no solo contra la primera. */
+  plan?: Consulta[] | null;
   /** Pasos del razonamiento, para el expandible «Cómo lo razoné». */
   razonamiento?: string[];
 }
