@@ -17,6 +17,11 @@ const VIA: Record<Respuesta["via"], { texto: string; ia: boolean }> = {
   aclaracion: { texto: "Necesita aclaración", ia: false },
 };
 
+/** Alineación por tipo de contenido, no por posición de columna. */
+const esNumerica = (v: string) =>
+  /^(−|-)?(S\/\s*)?[\d\s]+([.,]\d+)?\s*%?$/.test(v.trim()) ||
+  v.includes("no aplicable");
+
 export default function Consulta() {
   const [pregunta, setPregunta] = useState("");
   const [historial, setHistorial] = useState<{ p: string; r?: Respuesta; error?: string }[]>([]);
@@ -28,25 +33,30 @@ export default function Consulta() {
       const res = await fetch("/api/consulta", { method: "POST",
         headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pregunta: p }) });
       const j = await res.json();
-      setHistorial((h) => [{ p, r: res.ok ? j : undefined,
-        error: res.ok ? undefined : j.error ?? "Error al consultar." }, ...h]);
+      setHistorial((h) => [...h, { p, r: res.ok ? j : undefined,
+        error: res.ok ? undefined : j.error ?? "Error al consultar." }]);
       if (res.ok) setPregunta("");
-    } catch { setHistorial((h) => [{ p, error: "No se pudo conectar con el servidor. Inténtelo de nuevo." }, ...h]); }
+    } catch {
+      setHistorial((h) => [...h,
+        { p, error: "No se pudo conectar con el servidor. Inténtelo de nuevo." }]);
+    }
     setCargando(false);
   }
   return (<>
     <div className="intro">
       <p className="antetitulo">Consulta asistida</p>
       <h1>Pregunte en lenguaje natural; la cifra sale de la base</h1>
-      <p>El asistente interpreta su pregunta y responde con consultas predefinidas sobre la
-        base consolidada, mostrando filtros, periodo, unidad y fuente. Alcance:
-        municipalidades distritales de Huancayo, vías urbanas y vecinales, 2023–2025.
-        Si la pregunta está fuera del alcance, lo declara y no inventa cifras.</p>
+      <p className="bajada">El asistente interpreta su pregunta y responde con
+        consultas predefinidas sobre la base consolidada, mostrando qué entendió,
+        filtros, periodo, unidad y fuente. Alcance: municipalidades distritales
+        de Huancayo, vías urbanas y vecinales, 2023–2025. Si la pregunta está
+        fuera del alcance, lo declara y no inventa cifras.</p>
     </div>
 
-    <section className="bloque" aria-label="Formulario de consulta">
-      <h2>Su pregunta</h2>
-      <p className="descripcion">Empiece con un ejemplo o escriba la suya indicando municipalidad, año e indicador.</p>
+    <div className="herramienta">
+      <h3>Su pregunta</h3>
+      <p className="ambito">Empiece con un ejemplo o escriba la suya indicando
+        municipalidad, año e indicador.</p>
       <div className="sugeridas">{SUGERIDAS.map((e) => (
         <button key={e} type="button" className="secundario" disabled={cargando}
           onClick={() => preguntar(e)}>{e}</button>))}</div>
@@ -61,21 +71,28 @@ export default function Consulta() {
       {cargando && (
         <p className="cargando" role="status"><span className="rueda" aria-hidden="true" />
           Interpretando la pregunta y consultando la base…</p>)}
-    </section>
+    </div>
 
     <div aria-live="polite">
       {historial.map((h, i) => (<article className="respuesta" key={i}>
-        <p className="pregunta-texto"><strong>Pregunta:</strong> {h.p}
-          {h.r && <>{" "}<span className={`insignia${VIA[h.r.via].ia ? " ia" : ""}`}>{VIA[h.r.via].texto}</span></>}
-        </p>
+        <p className="pregunta-texto"><strong>Pregunta:</strong> {h.p}</p>
         {h.error && <p className="error" role="alert">{h.error}</p>}
         {h.r && <>
+          <p className="entendi">Entendí:
+            <span className="pildora">{h.r.filtros}</span>
+            <span className="pildora">{h.r.periodo}</span>
+            <span className={`insignia${VIA[h.r.via].ia ? " ia" : ""}`}>
+              {VIA[h.r.via].texto}</span>
+          </p>
           <p className="texto">{h.r.texto}</p>
           {h.r.tabla && <div className="envoltura-tabla"><table>
             <thead><tr>{h.r.tabla.encabezados.map((e, k) => (
-              <th key={e} scope="col" className={k > 0 ? "num" : undefined}>{e}</th>))}</tr></thead>
+              <th key={e} scope="col"
+                className={h.r!.tabla!.filas.some((f) => esNumerica(f[k] ?? "")) && k > 0
+                  ? "num" : undefined}>{e}</th>))}</tr></thead>
             <tbody>{h.r.tabla.filas.map((f, j) => <tr key={j}>
-              {f.map((v, k) => <td key={k} className={k > 0 ? "num" : undefined}>{v}</td>)}</tr>)}</tbody>
+              {f.map((v, k) => <td key={k}
+                className={k > 0 && esNumerica(v) ? "num" : undefined}>{v}</td>)}</tr>)}</tbody>
           </table></div>}
           <dl className="trazabilidad">
             <div><dt>Filtros</dt><dd>{h.r.filtros}</dd></div>
@@ -83,7 +100,7 @@ export default function Consulta() {
             <div><dt>Unidad</dt><dd>{h.r.unidad}</dd></div>
             <div><dt>Fuente</dt><dd>{h.r.fuente}</dd></div>
           </dl>
-          {h.r.enlaceTablero && <p><a href={h.r.enlaceTablero}>Ver este ámbito en el tablero</a></p>}
+          {h.r.enlaceTablero && <p><a href={h.r.enlaceTablero}>Ver este ámbito en el explorador</a></p>}
         </>}
       </article>))}
     </div>

@@ -106,3 +106,19 @@ con valores, tablas accesibles y responsive) y ajuste del prompt de IA para
 preguntas agregadas («conjunto de distritos», «cómo le fue»). Verificado en
 local: 57/57 pruebas, build OK y rutas /, /consulta, /metodologia,
 /proyecto/2468388 y APIs con cifras de control correctas.
+
+## Nota de actualización (rediseño v2, 2026-12-14)
+
+Nueva identidad «Corte del valle» (logo SVG propio, papel cal/basalto/ocre/
+verde mineral, Overpass + IBM Plex), portada como observatorio con historia
+(waffle «de cada S/ 100», concentración del saldo, mapa de calor 27×3, slope
+chart, ranking por saldo con sparklines, explorador con filtros) y módulo
+exploratorio «Escenarios 2026» en /escenarios (bandas conservador/base/
+optimista desde la volatilidad 2023–2025, tendencia referencial y simulador
+de metas; fuera del alcance evaluado de la tesis, etiquetado en la UI y en
+metodología). Sin cambios en cifras históricas, consultas Q01–Q08 ni
+trazabilidad; Groq sigue con json_object. Verificado en local: 68/68
+pruebas, typecheck y build OK, rutas /, /consulta, /metodologia,
+/escenarios, /proyecto/2468388 y APIs con cifras de control correctas
+(Pilcomayo 2024 = 80,97 %, CUI 2468388, Pucará saldo vecinal 2024 =
+S/ 481 283,81, 2022 rechazado).
