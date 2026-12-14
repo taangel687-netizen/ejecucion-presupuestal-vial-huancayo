@@ -74,6 +74,20 @@ test("validación numérica: acepta cifras de los resultados, rechaza inventadas
   assert.deepEqual(extraerNumeros("S/ 1 234 567,89 y 80,97 %"), [1234567.89, 80.97]);
 });
 
+test("redacción: negativas, sin cifras y genéricas se rechazan (bug v5)", () => {
+  const resultados = "Pilcomayo 80,97 % en 2024 y 84,74 % en 2025; Sicaya 37,47 % en 2024.";
+  // Texto exacto que Groq devolvió en producción y reemplazó la plantilla
+  assert.ok(!validarRedaccion(
+    "Lo siento, solo puedo proporcionar explicaciones sobre los resultados del presupuesto vial de Huancayo.", resultados));
+  assert.ok(!validarRedaccion(
+    "No puedo responder eso, pero Pilcomayo ejecutó 80,97 % en 2024 según los datos del observatorio.", resultados));
+  assert.ok(!validarRedaccion(
+    "Los resultados muestran diferencias importantes entre ambos distritos durante el periodo analizado en la provincia.", resultados));
+  assert.ok(!validarRedaccion("Pilcomayo ejecutó 80,97 %.", resultados)); // demasiado corta
+  assert.ok(validarRedaccion(
+    "Pilcomayo ejecutó 80,97 % en 2024 y 84,74 % en 2025, muy por encima de Sicaya, que llegó a 37,47 % en 2024.", resultados));
+});
+
 const subMock = (over: object = {}) => ({ operacion: "Q01", anios: [2024],
   municipalidad: "Pilcomayo", tipo_via: null, indicador: "porcentaje",
   orden: null, limite: null, cui: null, confianza: 0.9, aclaracion: null, ...over });
@@ -97,6 +111,7 @@ test("plan local: dos municipalidades en dos años = 4 subconsultas", () => {
   const sub = plan.subconsultas.map((c) => ejecutar(c, filas, { fuente: "MEF" }, "reglas"));
   const r = componerRespuesta(sub, plan.pasos, "reglas", null);
   assert.match(r.texto, /80,00 %/); assert.equal(r.razonamiento?.length, 2);
+  assert.ok((r.tabla?.filas.length ?? 0) >= 3); // tabla de todas las subconsultas
   // Redacción con cifra inventada se descarta y queda la plantilla
   const r2 = componerRespuesta(sub, plan.pasos, "groq",
     "Pilcomayo ejecutó 99,99 % en 2024, claramente el mejor distrito del ámbito provincial.");

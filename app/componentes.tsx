@@ -172,119 +172,67 @@ export function MapaCalor({ filas }: { filas: FilaMatriz[] }) {
   );
 }
 
-/** Slope chart «calma» v3: las 27 trayectorias van como fondo tenue sin
- *  etiquetas; protagonistas solo agregado, mediana y 4 casos extremos
- *  (menor 2025, segundo menor, mayor recuperación 2024→2025 y un 100 % con
- *  serie completa), con etiquetas des-solapadas por separación mínima.
- *  Años sin dato interrumpen la línea; nunca se interpola. */
-export function SlopeChart({ filas, agregado, medianaSerie }: {
-  filas: FilaMatriz[];
+/** Barras simples por año (v5.2): dos barras horizontales por año,
+ *  provincia (agregado) y municipalidad mediana, escala 0–100 y valor
+ *  grande al final. Sin líneas cruzadas: se entiende en 5 segundos. */
+export function BarrasAnio({ agregado, medianaSerie }: {
   agregado: { anio: number; porcentaje: number | null }[];
   medianaSerie: { anio: number; porcentaje: number | null }[];
 }) {
-  const W = 760, H = 470, izq = 52, der = 205, arr = 26, aba = 64;
-  const x = (anio: number) => izq + ((anio - 2023) / 2) * (W - izq - der);
-  const y = (pct: number) => arr + (1 - Math.min(100, Math.max(0, pct)) / 100) * (H - arr - aba);
-  const tramos = (serie: { anio: number; porcentaje: number | null }[]) => {
-    const out: string[] = []; let actual: string[] = [];
-    for (const p of serie) {
-      if (p.porcentaje === null) {
-        if (actual.length > 1) out.push(actual.join(" "));
-        actual = [];
-      } else actual.push(`${x(p.anio)},${y(p.porcentaje)}`);
-    }
-    if (actual.length > 1) out.push(actual.join(" "));
-    return out;
-  };
-  const serieDe = (f: FilaMatriz) => f.celdas.map((c) => ({
-    anio: c.anio, porcentaje: c.estado === "con-dato" ? c.agg.porcentaje : null }));
-  const pct = (f: FilaMatriz, i: number) =>
-    f.celdas[i].estado === "con-dato" ? f.celdas[i].agg.porcentaje : null;
-  const con2025 = filas.filter((f) => pct(f, 2) !== null)
-    .sort((a, b) => pct(a, 2)! - pct(b, 2)!);
-  const recuperacion = [...filas]
-    .filter((f) => pct(f, 1) !== null && pct(f, 2) !== null)
-    .sort((a, b) => (pct(b, 2)! - pct(b, 1)!) - (pct(a, 2)! - pct(a, 1)!))[0];
-  const pleno = [...con2025].reverse()
-    .find((f) => f.celdas.every((c) => c.estado === "con-dato"));
-  const destacadas: FilaMatriz[] = [];
-  for (const f of [con2025[0], con2025[1], recuperacion, pleno]) {
-    if (f && !destacadas.includes(f)) destacadas.push(f);
-  }
-  const nombresDestacados = new Set(destacadas.map((f) => f.municipalidad));
-  // Etiquetas derechas des-solapadas: separación mínima de 26 unidades
-  // (≈26 px a ancho completo; en móvil el SVG escala y la proporción se
-  // mantiene), con línea guía desde el punto 2025 hasta la etiqueta.
-  const SEP = 26;
-  const etiquetas = destacadas
-    .map((f) => ({ f, pct2025: pct(f, 2)!, yPunto: y(pct(f, 2)!), yTexto: y(pct(f, 2)!) }))
-    .sort((a, b) => a.yTexto - b.yTexto);
-  for (let i = 1; i < etiquetas.length; i++) {
-    if (etiquetas[i].yTexto < etiquetas[i - 1].yTexto + SEP) {
-      etiquetas[i].yTexto = etiquetas[i - 1].yTexto + SEP;
-    }
-  }
-  const exceso = etiquetas.length
-    ? etiquetas[etiquetas.length - 1].yTexto - (H - aba) : 0;
-  if (exceso > 0) for (const e of etiquetas) e.yTexto -= exceso;
+  const fila = (rotulo: string, pct: number | null, clase: string) => (
+    <div className="barra-anio-fila">
+      <span className="barra-anio-rotulo">{rotulo}</span>
+      <span className="barra-anio-riel" aria-hidden="true">
+        <span className={`barra-anio-relleno ${clase}`}
+          style={{ width: `${Math.min(100, Math.max(0, pct ?? 0))}%` }} />
+      </span>
+      <strong className="barra-anio-valor">{porcentaje(pct)}</strong>
+    </div>
+  );
   return (
-    <svg className="grafico slope" viewBox={`0 0 ${W} ${H}`} role="img"
-      aria-label={`Trayectorias de ejecución 2023 a 2025. La línea ocre es el agregado de los 27 distritos y la punteada verde, la mediana municipal. Casos destacados en 2025: ${etiquetas.map((e) => `${e.f.municipalidad} ${porcentaje(e.pct2025)}`).join(", ")}. El resto de distritos va como fondo tenue; el detalle completo está en el mapa de calor.`}>
-      {[0, 50, 100].map((v) => (
-        <g key={v}>
-          <line x1={izq} x2={W - der + 8} y1={y(v)} y2={y(v)} stroke="#D8CFBB" />
-          <text x={izq - 8} y={y(v) + 5} textAnchor="end" fontSize="14" fill="#5C5344">{v} %</text>
-        </g>
+    <div className="barras-anio" role="img"
+      aria-label={`Ejecución por año. Provincia y municipalidad mediana: ${agregado.map((a, i) =>
+        `${a.anio}, provincia ${porcentaje(a.porcentaje)}, mediana ${porcentaje(medianaSerie[i]?.porcentaje)}`).join("; ")}`}>
+      {agregado.map((a, i) => (
+        <div className="barra-anio-grupo" key={a.anio}>
+          <div className="barra-anio-anio">{a.anio}</div>
+          {fila("Provincia", a.porcentaje, "provincia")}
+          {fila("Municipalidad mediana", medianaSerie[i]?.porcentaje ?? null, "mediana")}
+        </div>
       ))}
-      {[2023, 2024, 2025].map((a) => (
-        <text key={a} x={x(a)} y={H - 34} textAnchor="middle" fontSize="15"
-          fontWeight="700" fill="#2A251F">{a}</text>
+      <p className="barras-anio-nota">
+        La barra ocre es toda la provincia junta; la verde, el distrito del
+        medio. La provincia va más baja porque unos pocos presupuestos
+        grandes con saldo la arrastran.
+      </p>
+    </div>
+  );
+}
+
+export interface CasoExtremo {
+  nombre: string; pct: number; frase: string;
+}
+
+/** Cuatro casos extremos 2025 en filas simples con mini barra. */
+export function CasosExtremos({ casos }: { casos: CasoExtremo[] }) {
+  return (
+    <div className="casos-extremos">
+      <h3>Los extremos de 2025, en simple</h3>
+      {casos.map((c) => (
+        <article className="caso-extremo" key={c.nombre}>
+          <div className="caso-cab">
+            <Link href={`/?municipalidad=${encodeURIComponent(c.nombre)}&anio=2025#explorador`}>
+              {c.nombre}</Link>
+            <strong>{porcentaje(c.pct)}</strong>
+          </div>
+          <span className="barra-anio-riel" aria-hidden="true">
+            <span className={`barra-anio-relleno ${c.pct >= 90 ? "mediana" : c.pct === 0 ? "cero" : "provincia"}`}
+              style={{ width: `${Math.min(100, Math.max(0, c.pct))}%` }} />
+          </span>
+          <p>{c.frase}</p>
+        </article>
       ))}
-      {filas.filter((f) => !nombresDestacados.has(f.municipalidad)).map((f) => (
-        <g key={f.municipalidad} data-municipalidad={f.municipalidad} className="slope-fondo">
-          {tramos(serieDe(f)).map((pts, i) => (
-            <polyline key={i} points={pts} fill="none" stroke="#C4B797"
-              strokeWidth="1.1" opacity="0.45" />
-          ))}
-        </g>
-      ))}
-      {destacadas.map((f) => (
-        <g key={f.municipalidad} data-municipalidad={f.municipalidad} className="slope-destacada">
-          {tramos(serieDe(f)).map((pts, i) => (
-            <polyline key={i} points={pts} fill="none" stroke="#8A7F6A" strokeWidth="2" />
-          ))}
-          {serieDe(f).filter((p) => p.porcentaje !== null).map((p) => (
-            <circle key={p.anio} cx={x(p.anio)} cy={y(p.porcentaje!)} r="3.4" fill="#5C5344">
-              <title>{f.municipalidad} {p.anio}: {porcentaje(p.porcentaje)}</title>
-            </circle>
-          ))}
-        </g>
-      ))}
-      {tramos(medianaSerie).map((pts, i) => (
-        <polyline key={`m${i}`} points={pts} fill="none" stroke="#3E5C50"
-          strokeWidth="2.6" strokeDasharray="7 5" />
-      ))}
-      {tramos(agregado).map((pts, i) => (
-        <polyline key={`a${i}`} points={pts} fill="none" stroke="#B5761B"
-          strokeWidth="4.5" strokeLinejoin="miter" />
-      ))}
-      {etiquetas.map((e) => (
-        <g key={e.f.municipalidad} className="slope-etiqueta" data-y={e.yTexto.toFixed(1)}>
-          <line x1={x(2025) + 6} x2={x(2025) + 16} y1={e.yPunto} y2={e.yTexto}
-            stroke="#8A7F6A" strokeWidth="1.2" />
-          <text x={x(2025) + 20} y={e.yTexto + 5} fontSize="15" fill="#2A251F">
-            {e.f.municipalidad} <tspan fontWeight="700">{porcentaje(e.pct2025)}</tspan>
-          </text>
-        </g>
-      ))}
-      <g fontSize="14">
-        <line x1={izq} x2={izq + 28} y1={H - 10} y2={H - 10} stroke="#B5761B" strokeWidth="4.5" />
-        <text x={izq + 34} y={H - 5} fill="#2A251F">Agregado 27 distritos</text>
-        <line x1={izq + 215} x2={izq + 243} y1={H - 10} y2={H - 10}
-          stroke="#3E5C50" strokeWidth="2.6" strokeDasharray="7 5" />
-        <text x={izq + 249} y={H - 5} fill="#2A251F">Mediana municipal</text>
-      </g>
-    </svg>
+    </div>
   );
 }
 

@@ -90,11 +90,21 @@ export function extraerNumeros(texto: string): number[] {
  * redondeo a entero/millones declarado en los resultados).
  */
 export function validarRedaccion(texto: string, resultados: string): boolean {
-  if (!texto || texto.length < 40 || texto.length > 1600) return false;
+  if (!texto || texto.length < 80 || texto.length > 1600) return false;
+  const t = normalizar(texto);
+  // Una negativa o disculpa nunca reemplaza la plantilla con datos, aunque
+  // no traiga números y por eso pasaría la barrera numérica.
+  if (/\b(lo siento|perdon|disculp\w*|no puedo|no podre|solo puedo proporcionar|solo puedo ofrecer|no tengo (la )?capacidad|como (una )?ia|no me es posible|fuera de mi alcance)\b/.test(t))
+    return false;
   const permitidos = extraerNumeros(resultados);
-  return extraerNumeros(texto).every((n) =>
-    permitidos.some((p) => Math.abs(p - n) <= 0.0051 ||
-      (Math.abs(p) > 10000 && Math.abs(p - n) <= Math.abs(p) * 0.001)));
+  const numeros = extraerNumeros(texto);
+  const coincide = (n: number) => permitidos.some((p) =>
+    Math.abs(p - n) <= 0.0051 ||
+    (Math.abs(p) > 10000 && Math.abs(p - n) <= Math.abs(p) * 0.001));
+  // Respuesta de datos: debe citar al menos una cifra real (no solo el año)
+  // y ningún número puede ser inventado.
+  return numeros.some((n) => !(n >= 2023 && n <= 2025) && coincide(n)) &&
+    numeros.every(coincide);
 }
 
 /** Une subresultados en una respuesta compuesta (plantilla si no hay IA). */
@@ -106,10 +116,18 @@ export function componerRespuesta(sub: Respuesta[], pasos: string[],
     ? redaccion
     : sub.map((r) => r.texto).join(" ");
   const primera = sub[0];
+  // Tabla compuesta: filas de todas las subconsultas (no solo la primera),
+  // para que la comparación se vea completa.
+  const conTabla = sub.filter((r) => r.tabla);
+  const tabla = conTabla.length ? {
+    encabezados: conTabla[0].tabla!.encabezados,
+    filas: [...new Map(conTabla.flatMap((r) => r.tabla!.filas)
+      .map((f) => [f.join("|"), f])).values()],
+  } : null;
   return { texto, operacion: primera.operacion, via,
     filtros: [...new Set(sub.map((r) => r.filtros))].join(" · "),
     periodo: [...new Set(sub.map((r) => r.periodo))].join(", "),
     unidad: primera.unidad, fuente: primera.fuente,
-    tabla: primera.tabla, enlaceTablero: primera.enlaceTablero,
+    tabla, enlaceTablero: primera.enlaceTablero,
     razonamiento: pasos, consulta: primera.consulta ?? null };
 }

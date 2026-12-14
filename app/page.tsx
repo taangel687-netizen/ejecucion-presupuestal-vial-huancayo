@@ -5,8 +5,8 @@ import { ANIOS, concentracionSaldo, matrizMunicipalidadAnio,
 import { agregar, filtrar } from "@/lib/calculos";
 import { cargarDatos } from "@/lib/datos";
 import { porcentaje, soles } from "@/lib/formato";
-import { BarraConcentracion, BarraSegmentada, MapaCalor, SlopeChart,
-  Sparkline } from "./componentes";
+import { BarraConcentracion, BarraSegmentada, BarrasAnio,
+  CasosExtremos, MapaCalor, Sparkline } from "./componentes";
 export const dynamic = "force-dynamic";
 
 const millones = (n: number) =>
@@ -42,6 +42,19 @@ export default async function Observatorio({ searchParams }:
     .map((f) => ({ f, saldo: f.pim - f.devengado }))
     .sort((a, b) => b.saldo - a.saldo).slice(0, 5);
   const saldoTopProyectos = topProyectos2025.reduce((s, x) => s + x.saldo, 0);
+  const celda = (nombre: string, anio: number) =>
+    matriz.find((f) => f.municipalidad === nombre)?.celdas
+      .find((c) => c.anio === anio);
+  const casosExtremos = [
+    { nombre: "Pucará",
+      frase: `Ejecutó todo su presupuesto vial de 2025, aunque era pequeño: ${soles(celda("Pucará", 2025)!.agg.pim)}.` },
+    { nombre: "Ingenio",
+      frase: `Casi todo ejecutado, y venía de casi cero en 2024 (${porcentaje(celda("Ingenio", 2024)!.agg.porcentaje)}): la gran recuperación del año.` },
+    { nombre: "San Agustín",
+      frase: `Menos de un tercio ejecutado; le quedaron ${soles(celda("San Agustín", 2025)!.agg.saldo)} sin devengar.` },
+    { nombre: "Huasicancha",
+      frase: `Tuvo ${soles(celda("Huasicancha", 2025)!.agg.pim)} de presupuesto y no devengó nada. No es «sin datos»: es cero ejecutado.` },
+  ].map((c) => ({ ...c, pct: celda(c.nombre, 2025)!.agg.porcentaje! }));
 
   // Explorador: primero en la portada, filtros abiertos (v5)
   const anio = q.anio ? Number(q.anio) : undefined;
@@ -237,16 +250,19 @@ export default async function Observatorio({ searchParams }:
     </section>
 
     <section className="historia" id="distritos">
-      <p className="pregunta">¿Qué municipalidad ejecutó qué?</p>
-      <h2>La mayoría sube en 2025; unos pocos se desploman</h2>
+      <p className="pregunta">¿Cuánto se ejecutó cada año?</p>
+      <h2>2025 fue el mejor año, y aun así quedó saldo</h2>
       <p className="afirmacion">
-        Cada línea tenue es un distrito. Solo se nombran los casos extremos:
-        la recuperación completa, el desplome a cero y el que quedó atrás.
+        Dos barras por año y nada más: cuánto ejecutó la provincia junta y
+        cuánto el distrito típico. En 2025 ambos suben, pero ninguno llega
+        al 100 %.
       </p>
-      <SlopeChart filas={matriz} agregado={serieAgregada} medianaSerie={serieMediana} />
+      <BarrasAnio agregado={serieAgregada} medianaSerie={serieMediana} />
+      <CasosExtremos casos={casosExtremos} />
       <p className="no-significa">
-        Qué no significa: un 100 % con presupuesto pequeño no pesa igual que
-        un 80 % con presupuesto grande.
+        Ojo: un 100 % con presupuesto pequeño no pesa igual que un 80 % con
+        presupuesto grande. Por eso la provincia puede ir más baja que el
+        distrito típico.
       </p>
       <details className="detalle">
         <summary>Ver detalle: los 27 distritos año por año</summary>

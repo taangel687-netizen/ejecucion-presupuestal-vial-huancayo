@@ -160,3 +160,25 @@ Orden de Angel: cabecera breve, de inmediato «Explora los datos» con
 filtros abiertos + cifras del ámbito + ranking; después las tres cifras
 del periodo y los hallazgos con gráficos. «Ver detalle» solo para mapa
 de calor, tabla de vías/proyectos y lista larga de proyectos.
+
+## v5.1 corrección redacción IA (2026-12-14)
+En producción Groq redactó una negativa («Lo siento, solo puedo
+proporcionar explicaciones…») que pasó la barrera numérica por no traer
+números y reemplazó la plantilla. Ahora validarRedaccion rechaza
+negativas/disculpas, textos sin cifra real de los resultados y textos
+cortos/genéricos; ante rechazo queda la plantilla. Patrón conocido
+(2 municipalidades × 2 años) usa plan local exacto de 4 subconsultas y
+la tabla compuesta muestra las filas de todas. Prompt de redacción:
+pregunta ya validada en alcance, nunca negarse. 112/112 pruebas.
+
+## v5.2 fuera el gráfico de trayectorias (2026-12-14)
+Angel: «ese grafico inentendible». Fuera el slope chart de líneas
+cruzadas (componente eliminado). La sección ahora es «2025 fue el mejor
+año, y aun así quedó saldo»: barras horizontales simples por año
+(provincia 53,36/51,27/78,92 % y municipalidad mediana
+80,32/66,94/83,52 %, valores grandes al final) y 4 casos extremos 2025
+en filas con mini barra y frase llana (Pucará 100,00 %, Ingenio 99,53 %,
+San Agustín 27,92 %, Huasicancha 0,00 % con PIM S/ 42 664 y devengado
+S/ 0, distinto de sin registros). Resto de gráficos revisados: barras de
+concentración, sparklines del ranking y mapa de calor en detalle, sin
+marañas. 112/112 pruebas, build OK, portada local 200.

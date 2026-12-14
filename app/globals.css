@@ -336,3 +336,29 @@ ol.razonamiento{margin:.4rem 0 .8rem;padding-left:1.4rem;color:var(--suave);
 #explorador{margin-top:1rem}
 #explorador .herramienta{border-top:4px solid var(--ocre)}
 #explorador .filtros select,#explorador .filtros input{font-size:1rem;padding:.55rem .6rem}
+
+/* v5.2: barras simples por año + casos extremos (fuera slope chart) */
+.barras-anio{display:grid;gap:1.8rem;margin:1.6rem 0}
+.barra-anio-anio{font-family:var(--fuente-titular);font-weight:800;font-size:1.3rem;margin-bottom:.5rem}
+.barra-anio-fila{display:grid;grid-template-columns:11.5rem 1fr 6.5rem;align-items:center;gap:1rem;margin:.45rem 0}
+.barra-anio-rotulo{color:var(--suave);font-size:1rem}
+.barra-anio-riel{display:block;height:26px;background:#E7DEC9;border:1px solid var(--borde)}
+.barra-anio-relleno{display:block;height:100%}
+.barra-anio-relleno.provincia{background:#B5761B}
+.barra-anio-relleno.mediana{background:#3E5C50}
+.barra-anio-relleno.cero{background:#A44A2A}
+.barra-anio-valor{font-family:var(--fuente-titular);font-size:1.45rem;font-variant-numeric:tabular-nums;text-align:right}
+.barras-anio-nota{color:var(--suave);max-width:56ch;margin:0}
+.casos-extremos{margin-top:2.6rem;border-top:2px solid var(--basalto);padding-top:1.2rem}
+.casos-extremos h3{font-size:1.3rem;margin:0 0 1rem}
+.caso-extremo{padding:1rem 0;border-bottom:1px solid var(--borde)}
+.caso-cab{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:.45rem}
+.caso-cab a{font-weight:700;font-size:1.15rem}
+.caso-cab strong{font-family:var(--fuente-titular);font-size:1.6rem;font-variant-numeric:tabular-nums}
+.caso-extremo .barra-anio-riel{height:16px}
+.caso-extremo p{color:var(--suave);margin:.5rem 0 0;max-width:60ch}
+@media (max-width:640px){
+  .barra-anio-fila{grid-template-columns:7.5rem 1fr 5.2rem;gap:.6rem}
+  .barra-anio-rotulo{font-size:.9rem}
+  .barra-anio-valor{font-size:1.15rem}
+}

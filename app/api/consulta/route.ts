@@ -69,16 +69,21 @@ export async function POST(req: NextRequest) {
   // 3) Pregunta analítica: Groq planifica subconsultas (o plan local sin
   //    clave), el servidor calcula todo y Groq redacta con barrera numérica.
   if (esAnalitica(pregunta)) {
-    const planIA = presupuestoIAOk() ? await planificarGroq(pregunta) : null;
-    const plan = planIA ?? planLocal(pregunta);
+    // Patrón conocido (p. ej. 2 municipalidades × 2 años): manda el plan
+    // local exacto; Groq planifica solo patrones no cubiertos y redacta.
+    const local = planLocal(pregunta);
+    const planIA = !local && presupuestoIAOk() ? await planificarGroq(pregunta) : null;
+    const plan = local ?? planIA;
     if (plan) {
       const sub = plan.subconsultas.map((c) =>
         ejecutar(c, filas, meta, planIA ? "groq" : "reglas"));
       const resultados = sub.map((r) =>
         `${r.texto}\n${(r.tabla?.filas ?? []).map((f) => f.join(" | ")).join("\n")}`).join("\n");
-      const redaccion = planIA && presupuestoIAOk()
+      const redaccion = presupuestoIAOk()
         ? await redactarGroq(pregunta, resultados) : null;
-      const r = componerRespuesta(sub, plan.pasos, planIA ? "groq" : "reglas", redaccion);
+      const via = planIA || (redaccion && validarRedaccion(redaccion, resultados))
+        ? "groq" : "reglas";
+      const r = componerRespuesta(sub, plan.pasos, via, redaccion);
       return NextResponse.json(r);
     }
   }
