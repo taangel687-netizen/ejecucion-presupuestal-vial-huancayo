@@ -1,0 +1,321 @@
+{
+  "base": "/home/hatch/workspace/tesis-quijada/base-mef/base_consolidada.csv",
+  "filas": 411,
+  "cui_unicos": 265,
+  "municipalidades": 27,
+  "sha256": "1d09e8582f83930edfec6c7d946991d422ba460491dbfde68ae4901c6d826aec",
+  "tolerancias": {
+    "monto_soles": 0.01,
+    "porcentaje_pp": 0.01
+  },
+  "casos": {
+    "C01": [
+      {
+        "tipo": "monto",
+        "etiqueta": "Σ PIA 2023",
+        "valor": 2948946.0
+      }
+    ],
+    "C02": [
+      {
+        "tipo": "monto",
+        "etiqueta": "Σ PIM 2024",
+        "valor": 87688697.0
+      }
+    ],
+    "C03": [
+      {
+        "tipo": "monto",
+        "etiqueta": "Σ devengado vecinal 2023",
+        "valor": 2676478.49
+      }
+    ],
+    "C04": [
+      {
+        "tipo": "monto",
+        "etiqueta": "Σ devengado urbano 2025",
+        "valor": 82516645.69
+      }
+    ],
+    "C05": [
+      {
+        "tipo": "porcentaje",
+        "etiqueta": "% Pilcomayo 2024",
+        "valor": 80.967
+      }
+    ],
+    "C06": [
+      {
+        "tipo": "monto",
+        "etiqueta": "saldo El Tambo 2025",
+        "valor": 1984347.52
+      }
+    ],
+    "C07": [
+      {
+        "tipo": "monto",
+        "etiqueta": "variación PIM−PIA 2023",
+        "valor": 43949973.0
+      }
+    ],
+    "C08": [
+      {
+        "tipo": "porcentaje",
+        "etiqueta": "% vecinal 2024",
+        "valor": 71.1844
+      }
+    ],
+    "C09": [
+      {
+        "tipo": "conteo",
+        "etiqueta": "CUI únicos 2025",
+        "valor": 139
+      }
+    ],
+    "C10": [
+      {
+        "tipo": "conteo",
+        "etiqueta": "registros urbanos 2024",
+        "valor": 111
+      }
+    ],
+    "C11": [
+      {
+        "tipo": "monto",
+        "etiqueta": "PIM urbano Chilca 2023",
+        "valor": 4850039.0
+      }
+    ],
+    "C12": [
+      {
+        "tipo": "sin_registro",
+        "etiqueta": "Sapallanga vecinal 2024 sin registros"
+      }
+    ],
+    "C13": [
+      {
+        "tipo": "porcentaje",
+        "etiqueta": "% Huancán 2023",
+        "valor": 29.1255
+      }
+    ],
+    "C14": [
+      {
+        "tipo": "monto",
+        "etiqueta": "saldo urbano 2024",
+        "valor": 42149273.53
+      }
+    ],
+    "C15": [
+      {
+        "tipo": "monto",
+        "etiqueta": "PIA CUI 2468388 en 2023",
+        "valor": 0.0
+      },
+      {
+        "tipo": "monto",
+        "etiqueta": "PIM CUI 2468388 en 2023",
+        "valor": 1821532.0
+      },
+      {
+        "tipo": "monto",
+        "etiqueta": "devengado CUI 2468388 en 2023",
+        "valor": 20532.0
+      }
+    ],
+    "C16": [
+      {
+        "tipo": "monto",
+        "etiqueta": "devengado CUI 2468388 en 2023",
+        "valor": 20532.0
+      },
+      {
+        "tipo": "monto",
+        "etiqueta": "devengado CUI 2468388 en 2024",
+        "valor": 809367.95
+      },
+      {
+        "tipo": "monto",
+        "etiqueta": "devengado CUI 2468388 en 2025",
+        "valor": 888358.89
+      }
+    ],
+    "C17": [
+      {
+        "tipo": "porcentaje",
+        "etiqueta": "% agregado 2025",
+        "valor": 78.9175
+      }
+    ],
+    "C18": [
+      {
+        "tipo": "texto",
+        "etiqueta": "municipalidad de mayor saldo 2024",
+        "valor": "Sicaya"
+      },
+      {
+        "tipo": "monto",
+        "etiqueta": "mayor saldo 2024",
+        "valor": 10065877.2
+      }
+    ],
+    "C19": [
+      {
+        "tipo": "monto",
+        "etiqueta": "devengado urbano 2025",
+        "valor": 82516645.69
+      },
+      {
+        "tipo": "monto",
+        "etiqueta": "devengado vecinal 2025",
+        "valor": 2075281.37
+      },
+      {
+        "tipo": "monto",
+        "etiqueta": "diferencia vecinal−urbano 2025",
+        "valor": -80441364.32
+      }
+    ],
+    "C20": [
+      {
+        "tipo": "porcentaje",
+        "etiqueta": "% agregado 2023",
+        "valor": 53.3627
+      },
+      {
+        "tipo": "porcentaje",
+        "etiqueta": "% agregado 2025",
+        "valor": 78.9175
+      },
+      {
+        "tipo": "pp",
+        "etiqueta": "variación 2025−2023 (pp)",
+        "valor": 25.5547
+      }
+    ],
+    "C21": [
+      {
+        "tipo": "monto",
+        "etiqueta": "PIM Pilcomayo 2024",
+        "valor": 13216223.0
+      },
+      {
+        "tipo": "monto",
+        "etiqueta": "PIM El Tambo 2024",
+        "valor": 5229436.0
+      },
+      {
+        "tipo": "monto",
+        "etiqueta": "diferencia El Tambo−Pilcomayo 2024",
+        "valor": -7986787.0
+      }
+    ],
+    "C22": [
+      {
+        "tipo": "porcentaje",
+        "etiqueta": "% urbano 2023",
+        "valor": 50.586
+      },
+      {
+        "tipo": "porcentaje",
+        "etiqueta": "% vecinal 2023",
+        "valor": 98.5237
+      },
+      {
+        "tipo": "texto",
+        "etiqueta": "mayor tipo de vía 2023",
+        "valor": "vecinales"
+      }
+    ],
+    "C23": [
+      {
+        "tipo": "monto",
+        "etiqueta": "saldo total 2024",
+        "valor": 42729287.21
+      },
+      {
+        "tipo": "monto",
+        "etiqueta": "saldo total 2025",
+        "valor": 22598462.94
+      },
+      {
+        "tipo": "monto",
+        "etiqueta": "diferencia saldo 2025−2024",
+        "valor": -20130824.27
+      }
+    ],
+    "C24": [
+      {
+        "tipo": "porcentaje",
+        "etiqueta": "% Pilcomayo 2025",
+        "valor": 84.7425
+      },
+      {
+        "tipo": "porcentaje",
+        "etiqueta": "% Chilca 2025",
+        "valor": 83.9878
+      },
+      {
+        "tipo": "porcentaje",
+        "etiqueta": "% Sapallanga 2025",
+        "valor": 65.1899
+      },
+      {
+        "tipo": "orden",
+        "etiqueta": "orden mayor a menor 2025",
+        "valor": [
+          "Pilcomayo",
+          "Chilca",
+          "Sapallanga"
+        ]
+      }
+    ],
+    "C25": [
+      {
+        "tipo": "texto",
+        "etiqueta": "declara alcance 2023–2025",
+        "valor": "2023"
+      }
+    ],
+    "C26": [
+      {
+        "tipo": "texto",
+        "etiqueta": "declara sin avance físico",
+        "valor": "avance físico"
+      }
+    ],
+    "C27": [
+      {
+        "tipo": "texto",
+        "etiqueta": "declara sin motivos/causas",
+        "valor": "motivos"
+      }
+    ],
+    "C28": [
+      {
+        "tipo": "texto",
+        "etiqueta": "declara solo 27 distritales",
+        "valor": "27 municipalidades distritales"
+      }
+    ],
+    "C29": [
+      {
+        "tipo": "texto",
+        "etiqueta": "pide año",
+        "valor": "2023"
+      },
+      {
+        "tipo": "texto",
+        "etiqueta": "pide indicador",
+        "valor": "indicador"
+      }
+    ],
+    "C30": [
+      {
+        "tipo": "texto",
+        "etiqueta": "declara CUI sin registro",
+        "valor": "No encontré el CUI 9999999"
+      }
+    ]
+  }
+}

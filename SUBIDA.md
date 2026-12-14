@@ -1,0 +1,100 @@
+# Subida del prototipo a GitHub y despliegue en Vercel
+
+Repo destino (privado, ya creado): https://github.com/taangel687-netizen/ejecucion-presupuestal-vial-huancayo
+La raíz del repo debe ser la raíz de esta carpeta `app/` (ahí vive `package.json`),
+para que Vercel detecte Next.js sin ajustes. Sin claves en el código:
+`.env.example` lleva solo nombres, con los valores vacíos.
+
+## 1. Subir el código a GitHub
+
+Desde una computadora con sesión de GitHub de Angel:
+
+```bash
+git clone https://github.com/taangel687-netizen/ejecucion-presupuestal-vial-huancayo.git
+# descomprimir prototipo-codigo.zip y copiar TODO su contenido
+# (no la carpeta contenedora) dentro del repo clonado,
+# reemplazando el README inicial
+cd ejecucion-presupuestal-vial-huancayo
+git add -A
+git commit -m "Prototipo de consulta de ejecucion presupuestal vial 2023-2025"
+git push origin main
+```
+
+Verificar en GitHub que en la raíz se ven `package.json`, `app/`, `lib/`,
+`data/base_consolidada.csv` y que NO existe ningún `.env` ni `.env.local`
+(el `.gitignore` ya los excluye, junto con `node_modules/` y `.next/`).
+
+## 2. Variables de entorno (valores solo en Vercel, nunca en Git ni chat)
+
+En Vercel: proyecto → Settings → Environment Variables, para
+Production y Preview:
+
+| Variable | De dónde sale el valor |
+|---|---|
+| `SUPABASE_URL` | Supabase → proyecto → Settings → API → Project URL |
+| `SUPABASE_ANON_KEY` | Supabase → Settings → API → clave anon/publishable (nunca la service_role) |
+| `GROQ_API_KEY` | Groq Console → API Keys → Create API Key (plan Free, sin tarjeta) |
+
+Opcionales: `GROQ_MODEL=openai/gpt-oss-120b`, `GEMINI_API_KEY` y
+`GEMINI_MODEL` como respaldo, `IA_PRESUPUESTO_DIARIO=800`.
+Sin ninguna variable la web igual funciona: lee `data/base_consolidada.csv`
+y el chat responde con el parser por reglas. Con las de Supabase lee la base
+cargada (411 registros); con la de Groq la IA interpreta las preguntas que
+las reglas no resuelven.
+
+## 3. Desplegar en Vercel
+
+1. Vercel (cuenta de Angel, plan Hobby) → Add New → Project.
+2. Importar el repo `ejecucion-presupuestal-vial-huancayo`.
+3. Framework Preset: Next.js (autodetectado). Root Directory: `./`.
+   Sin cambiar Build Command ni Output Directory.
+4. Cargar las variables de la sección 2 antes de desplegar
+   (o cargarlas después y hacer Redeploy).
+5. Deploy. Al terminar, abrir la URL pública y verificar:
+   tablero con totales 2023-2025, detalle de un proyecto por CUI,
+   página de metodología y una pregunta en el chat, por ejemplo
+   «¿Qué porcentaje ejecutó Pilcomayo en 2024?» (debe responder 97,16 %
+   con su fuente). La web es pública sin clave, como se decidió.
+
+## Archivos que se suben (40)
+
+- `.env.example`
+- `.gitignore`
+- `README.md`
+- `RESULTADOS-MATRIZ-30.json`
+- `RESULTADOS-MATRIZ-30.md`
+- `app/api/consulta/route.ts`
+- `app/api/tablero/route.ts`
+- `app/componentes.tsx`
+- `app/consulta/page.tsx`
+- `app/globals.css`
+- `app/layout.tsx`
+- `app/metodologia/page.tsx`
+- `app/page.tsx`
+- `app/proyecto/[cui]/page.tsx`
+- `data/base_consolidada.csv`
+- `lib/antiabuso.ts`
+- `lib/calculos.ts`
+- `lib/catalogo.ts`
+- `lib/consultas.ts`
+- `lib/datos.ts`
+- `lib/esquema.ts`
+- `lib/formato.ts`
+- `lib/parser-reglas.ts`
+- `lib/proveedores-ia.ts`
+- `lib/tipos.ts`
+- `next.config.ts`
+- `package-lock.json`
+- `package.json`
+- `scripts/cargar_supabase.py`
+- `scripts/correr_matriz30.ts`
+- `scripts/importar_base.py`
+- `scripts/referencia_matriz30.py`
+- `supabase/schema.sql`
+- `tests/calculos.test.ts`
+- `tests/casos-30.json`
+- `tests/consultas.test.ts`
+- `tests/fixtures/ejemplo.csv`
+- `tests/parser.test.ts`
+- `tests/referencia-matriz-30.json`
+- `tsconfig.json`

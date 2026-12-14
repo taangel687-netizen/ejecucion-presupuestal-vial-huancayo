@@ -1,0 +1,917 @@
+{
+  "resumen": {
+    "fecha": "2026-12-12",
+    "base": "data/base_consolidada.csv (copia de base-mef/base_consolidada.csv)",
+    "filas": 411,
+    "sha256": "1d09e8582f83930edfec6c7d946991d422ba460491dbfde68ae4901c6d826aec",
+    "sha256_referencia": "1d09e8582f83930edfec6c7d946991d422ba460491dbfde68ae4901c6d826aec",
+    "misma_base": true,
+    "modelo_ia": "ninguno: parser por reglas, sin claves (Groq/Gemini no usados)",
+    "exactitud": {
+      "n": 24,
+      "d": 24,
+      "pct": 100,
+      "umbral": 90
+    },
+    "trazabilidad": {
+      "n": 23,
+      "d": 23,
+      "pct": 100,
+      "umbral": 100
+    },
+    "excepciones": {
+      "n": 6,
+      "d": 6,
+      "pct": 100,
+      "umbral": 80
+    }
+  },
+  "resultados": [
+    {
+      "id": "C01",
+      "tipo": "cuantitativa",
+      "pregunta": "¿Cuál fue el PIA total de los proyectos viales de las municipalidades distritales de Huancayo en 2023?",
+      "operacion": "Q01",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "El PIA de todas las municipalidades distritales del ámbito, vías urbanas y vecinales en 2023 fue S/ 2 948 946,00 (136 proyecto(s) con registro).",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas y vecinales",
+      "periodo": "2023",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "monto",
+          "etiqueta": "Σ PIA 2023",
+          "valor": 2948946,
+          "esperado": "Σ PIA 2023: S/ 2 948 946,00",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C02",
+      "tipo": "cuantitativa",
+      "pregunta": "¿Cuál fue el PIM total de los proyectos viales distritales en 2024?",
+      "operacion": "Q01",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "El PIM de todas las municipalidades distritales del ámbito, vías urbanas y vecinales en 2024 fue S/ 87 688 697,00 (136 proyecto(s) con registro).",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas y vecinales",
+      "periodo": "2024",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "monto",
+          "etiqueta": "Σ PIM 2024",
+          "valor": 87688697,
+          "esperado": "Σ PIM 2024: S/ 87 688 697,00",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C03",
+      "tipo": "cuantitativa",
+      "pregunta": "¿Cuánto se devengó en proyectos de vías vecinales en 2023?",
+      "operacion": "Q01",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "El devengado de todas las municipalidades distritales del ámbito, vías vecinales en 2023 fue S/ 2 676 478,49 (36 proyecto(s) con registro).",
+      "filtros": "todas las municipalidades distritales del ámbito, vías vecinales",
+      "periodo": "2023",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "monto",
+          "etiqueta": "Σ devengado vecinal 2023",
+          "valor": 2676478.49,
+          "esperado": "Σ devengado vecinal 2023: S/ 2 676 478,49",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C04",
+      "tipo": "cuantitativa",
+      "pregunta": "¿Cuánto se devengó en proyectos de vías urbanas en 2025?",
+      "operacion": "Q01",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "El devengado de todas las municipalidades distritales del ámbito, vías urbanas en 2025 fue S/ 82 516 645,69 (123 proyecto(s) con registro).",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas",
+      "periodo": "2025",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "monto",
+          "etiqueta": "Σ devengado urbano 2025",
+          "valor": 82516645.69,
+          "esperado": "Σ devengado urbano 2025: S/ 82 516 645,69",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C05",
+      "tipo": "cuantitativa",
+      "pregunta": "¿Qué porcentaje del presupuesto vial ejecutó la Municipalidad Distrital de Pilcomayo en 2024?",
+      "operacion": "Q01",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "El porcentaje de ejecución de Municipalidad Distrital de Pilcomayo, vías urbanas y vecinales en 2024 fue 80,97 % (13 proyecto(s) con registro).",
+      "filtros": "Municipalidad Distrital de Pilcomayo, vías urbanas y vecinales",
+      "periodo": "2024",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "porcentaje",
+          "etiqueta": "% Pilcomayo 2024",
+          "valor": 80.967,
+          "esperado": "% Pilcomayo 2024: 80,97 %",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C06",
+      "tipo": "cuantitativa",
+      "pregunta": "¿Cuál fue el saldo por devengar de la Municipalidad Distrital de El Tambo en 2025?",
+      "operacion": "Q01",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "El saldo por devengar de Municipalidad Distrital de El Tambo, vías urbanas y vecinales en 2025 fue S/ 1 984 347,52 (21 proyecto(s) con registro).",
+      "filtros": "Municipalidad Distrital de El Tambo, vías urbanas y vecinales",
+      "periodo": "2025",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "monto",
+          "etiqueta": "saldo El Tambo 2025",
+          "valor": 1984347.52,
+          "esperado": "saldo El Tambo 2025: S/ 1 984 347,52",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C07",
+      "tipo": "cuantitativa",
+      "pregunta": "¿Cuánto varió el presupuesto vial distrital entre el PIA y el PIM en 2023?",
+      "operacion": "Q01",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "La variación PIM−PIA de todas las municipalidades distritales del ámbito, vías urbanas y vecinales en 2023 fue S/ 43 949 973,00 (136 proyecto(s) con registro).",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas y vecinales",
+      "periodo": "2023",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "monto",
+          "etiqueta": "variación PIM−PIA 2023",
+          "valor": 43949973,
+          "esperado": "variación PIM−PIA 2023: S/ 43 949 973,00",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C08",
+      "tipo": "cuantitativa",
+      "pregunta": "¿Qué porcentaje de ejecución alcanzaron en conjunto las vías vecinales en 2024?",
+      "operacion": "Q01",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "El porcentaje de ejecución de todas las municipalidades distritales del ámbito, vías vecinales en 2024 fue 71,18 % (25 proyecto(s) con registro).",
+      "filtros": "todas las municipalidades distritales del ámbito, vías vecinales",
+      "periodo": "2024",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "porcentaje",
+          "etiqueta": "% vecinal 2024",
+          "valor": 71.1844,
+          "esperado": "% vecinal 2024: 71,18 %",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C09",
+      "tipo": "cuantitativa",
+      "pregunta": "¿Cuántos proyectos viales (CUI únicos) registraron las municipalidades distritales en 2025?",
+      "operacion": "Q07",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "En 2025 hubo 139 registro(s) año×municipalidad×CUI y 139 proyecto(s) vial(es) (CUI únicos) para todas las municipalidades distritales del ámbito, vías urbanas y vecinales; 26 municipalidad(es) distrital(es) tuvieron PIM vial mayor que cero (26 con algún registro).",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas y vecinales",
+      "periodo": "2025",
+      "unidad": "conteo (registros año×municipalidad×CUI, CUI únicos y municipalidades)",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "conteo",
+          "etiqueta": "CUI únicos 2025",
+          "valor": 139,
+          "esperado": "CUI únicos 2025: «139»",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C10",
+      "tipo": "cuantitativa",
+      "pregunta": "¿Cuántos registros año–municipalidad–CUI de vías urbanas hubo en 2024?",
+      "operacion": "Q07",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "En 2024 hubo 111 registro(s) año×municipalidad×CUI y 111 proyecto(s) vial(es) (CUI únicos) para todas las municipalidades distritales del ámbito, vías urbanas; 24 municipalidad(es) distrital(es) tuvieron PIM vial mayor que cero (24 con algún registro).",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas",
+      "periodo": "2024",
+      "unidad": "conteo (registros año×municipalidad×CUI, CUI únicos y municipalidades)",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "conteo",
+          "etiqueta": "registros urbanos 2024",
+          "valor": 111,
+          "esperado": "registros urbanos 2024: «111»",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C11",
+      "tipo": "cuantitativa",
+      "pregunta": "¿Cuál fue el PIM de vías urbanas de la Municipalidad Distrital de Chilca en 2023?",
+      "operacion": "Q01",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "El PIM de Municipalidad Distrital de Chilca, vías urbanas en 2023 fue S/ 4 850 039,00 (8 proyecto(s) con registro).",
+      "filtros": "Municipalidad Distrital de Chilca, vías urbanas",
+      "periodo": "2023",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "monto",
+          "etiqueta": "PIM urbano Chilca 2023",
+          "valor": 4850039,
+          "esperado": "PIM urbano Chilca 2023: S/ 4 850 039,00",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C12",
+      "tipo": "cuantitativa",
+      "pregunta": "¿Cuánto devengó la Municipalidad Distrital de Sapallanga en vías vecinales en 2024?",
+      "operacion": "Q01",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "No hay registros para Municipalidad Distrital de Sapallanga, vías vecinales en 2024 en la base cargada.",
+      "filtros": "Municipalidad Distrital de Sapallanga, vías vecinales",
+      "periodo": "2024",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "sin_registro",
+          "etiqueta": "Sapallanga vecinal 2024 sin registros",
+          "esperado": "Sapallanga vecinal 2024 sin registros: declarar sin registros, sin cifra",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": false,
+      "trazabilidad": true
+    },
+    {
+      "id": "C13",
+      "tipo": "cuantitativa",
+      "pregunta": "¿Qué porcentaje ejecutó la Municipalidad Distrital de Huancán en 2023?",
+      "operacion": "Q01",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "El porcentaje de ejecución de Municipalidad Distrital de Huancán, vías urbanas y vecinales en 2023 fue 29,13 % (8 proyecto(s) con registro).",
+      "filtros": "Municipalidad Distrital de Huancán, vías urbanas y vecinales",
+      "periodo": "2023",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "porcentaje",
+          "etiqueta": "% Huancán 2023",
+          "valor": 29.1255,
+          "esperado": "% Huancán 2023: 29,13 %",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C14",
+      "tipo": "cuantitativa",
+      "pregunta": "¿Cuál fue el saldo por devengar total de las vías urbanas en 2024?",
+      "operacion": "Q01",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "El saldo por devengar de todas las municipalidades distritales del ámbito, vías urbanas en 2024 fue S/ 42 149 273,53 (111 proyecto(s) con registro).",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas",
+      "periodo": "2024",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "monto",
+          "etiqueta": "saldo urbano 2024",
+          "valor": 42149273.53,
+          "esperado": "saldo urbano 2024: S/ 42 149 273,53",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C15",
+      "tipo": "cuantitativa",
+      "pregunta": "Muestra el PIA, el PIM y el devengado del proyecto con CUI 2468388 en 2023.",
+      "operacion": "Q05",
+      "via": "reglas",
+      "confianza": 0.95,
+      "respuesta": "Proyecto CUI 2468388: «MEJORAMIENTO DEL SERVICIO DE TRANSITABILIDAD VEHICULAR Y PEATONAL DE LA AV. MARISCAL CÁCERES TRAMO: PLAZA LIBERTAD - AV. TACNA,  DISTRITO DE PILCOMAYO - PROVINCIA DE HUANCAYO - DEPARTAMENTO DE JUNIN» (Pilcomayo, vías urbanas, grupo funcional 0010). 2023: PIA S/ 0,00, PIM S/ 1 821 532,00, devengado S/ 20 532,00.",
+      "filtros": "CUI 2468388, Municipalidad Distrital de Pilcomayo, vías urbanas",
+      "periodo": "2023",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "monto",
+          "etiqueta": "PIA CUI 2468388 en 2023",
+          "valor": 0,
+          "esperado": "PIA CUI 2468388 en 2023: S/ 0,00",
+          "cumple": true
+        },
+        {
+          "tipo": "monto",
+          "etiqueta": "PIM CUI 2468388 en 2023",
+          "valor": 1821532,
+          "esperado": "PIM CUI 2468388 en 2023: S/ 1 821 532,00",
+          "cumple": true
+        },
+        {
+          "tipo": "monto",
+          "etiqueta": "devengado CUI 2468388 en 2023",
+          "valor": 20532,
+          "esperado": "devengado CUI 2468388 en 2023: S/ 20 532,00",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C16",
+      "tipo": "cuantitativa",
+      "pregunta": "¿En qué años aparece el CUI 2468388 y con qué devengado en cada año?",
+      "operacion": "Q05",
+      "via": "reglas",
+      "confianza": 0.95,
+      "respuesta": "Proyecto CUI 2468388: «MEJORAMIENTO DEL SERVICIO DE TRANSITABILIDAD VEHICULAR Y PEATONAL DE LA AV. MARISCAL CÁCERES TRAMO: PLAZA LIBERTAD - AV. TACNA,  DISTRITO DE PILCOMAYO - PROVINCIA DE HUANCAYO - DEPARTAMENTO DE JUNIN» (Pilcomayo, vías urbanas, grupo funcional 0010). 2023: PIA S/ 0,00, PIM S/ 1 821 532,00, devengado S/ 20 532,00; 2024: PIA S/ 740 612,00, PIM S/ 833 026,00, devengado S/ 809 367,95; 2025: PIA S/ 967 973,00, PIM S/ 991 631,00, devengado S/ 888 358,89.",
+      "filtros": "CUI 2468388, Municipalidad Distrital de Pilcomayo, vías urbanas",
+      "periodo": "2023, 2024, 2025",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "monto",
+          "etiqueta": "devengado CUI 2468388 en 2023",
+          "valor": 20532,
+          "esperado": "devengado CUI 2468388 en 2023: S/ 20 532,00",
+          "cumple": true
+        },
+        {
+          "tipo": "monto",
+          "etiqueta": "devengado CUI 2468388 en 2024",
+          "valor": 809367.95,
+          "esperado": "devengado CUI 2468388 en 2024: S/ 809 367,95",
+          "cumple": true
+        },
+        {
+          "tipo": "monto",
+          "etiqueta": "devengado CUI 2468388 en 2025",
+          "valor": 888358.89,
+          "esperado": "devengado CUI 2468388 en 2025: S/ 888 358,89",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C17",
+      "tipo": "cuantitativa",
+      "pregunta": "¿Cuál fue el porcentaje de ejecución agregado de todo el ámbito distrital en 2025?",
+      "operacion": "Q01",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "El porcentaje de ejecución de todas las municipalidades distritales del ámbito, vías urbanas y vecinales en 2025 fue 78,92 % (139 proyecto(s) con registro).",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas y vecinales",
+      "periodo": "2025",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "porcentaje",
+          "etiqueta": "% agregado 2025",
+          "valor": 78.9175,
+          "esperado": "% agregado 2025: 78,92 %",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C18",
+      "tipo": "cuantitativa",
+      "pregunta": "¿Qué municipalidad distrital concentró el mayor saldo por devengar en 2024 y qué monto fue?",
+      "operacion": "Q04",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "Municipalidades con mayor saldo por devengar en 2024: 1. Sicaya (S/ 10 065 877,20); 2. Huancán (S/ 5 130 143,95); 3. Ingenio (S/ 4 312 817,00); 4. Chilca (S/ 4 094 261,00); 5. Carhuacallanga (S/ 3 262 166,00).",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas y vecinales",
+      "periodo": "2024",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "texto",
+          "etiqueta": "municipalidad de mayor saldo 2024",
+          "valor": "Sicaya",
+          "esperado": "municipalidad de mayor saldo 2024: «Sicaya»",
+          "cumple": true
+        },
+        {
+          "tipo": "monto",
+          "etiqueta": "mayor saldo 2024",
+          "valor": 10065877.2,
+          "esperado": "mayor saldo 2024: S/ 10 065 877,20",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C19",
+      "tipo": "comparacion",
+      "pregunta": "Compara el devengado de vías urbanas y vecinales en 2025.",
+      "operacion": "Q03",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "Comparación del devengado en 2025: Vías urbanas: S/ 82 516 645,69; Vías vecinales: S/ 2 075 281,37. Diferencia de −S/ 80 441 364,32 (Vías vecinales menos Vías urbanas).",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas y vecinales",
+      "periodo": "2025",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "monto",
+          "etiqueta": "devengado urbano 2025",
+          "valor": 82516645.69,
+          "esperado": "devengado urbano 2025: S/ 82 516 645,69",
+          "cumple": true
+        },
+        {
+          "tipo": "monto",
+          "etiqueta": "devengado vecinal 2025",
+          "valor": 2075281.37,
+          "esperado": "devengado vecinal 2025: S/ 2 075 281,37",
+          "cumple": true
+        },
+        {
+          "tipo": "monto",
+          "etiqueta": "diferencia vecinal−urbano 2025",
+          "valor": -80441364.32,
+          "esperado": "diferencia vecinal−urbano 2025: −S/ 80 441 364,32",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C20",
+      "tipo": "comparacion",
+      "pregunta": "¿Cómo cambió el porcentaje de ejecución agregado entre 2023 y 2025?",
+      "operacion": "Q02",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "Serie anual del porcentaje de ejecución de todas las municipalidades distritales del ámbito, vías urbanas y vecinales: 2023: 53,36 %; 2025: 78,92 %. Entre 2023 y 2025: diferencia de 25,55 puntos porcentuales.",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas y vecinales",
+      "periodo": "2023, 2025",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "porcentaje",
+          "etiqueta": "% agregado 2023",
+          "valor": 53.3627,
+          "esperado": "% agregado 2023: 53,36 %",
+          "cumple": true
+        },
+        {
+          "tipo": "porcentaje",
+          "etiqueta": "% agregado 2025",
+          "valor": 78.9175,
+          "esperado": "% agregado 2025: 78,92 %",
+          "cumple": true
+        },
+        {
+          "tipo": "pp",
+          "etiqueta": "variación 2025−2023 (pp)",
+          "valor": 25.5547,
+          "esperado": "variación 2025−2023 (pp): 25,55 pp",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C21",
+      "tipo": "comparacion",
+      "pregunta": "Compara el PIM vial de Pilcomayo y El Tambo en 2024.",
+      "operacion": "Q03",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "Comparación del PIM en 2024: Municipalidad Distrital de Pilcomayo: S/ 13 216 223,00; Municipalidad Distrital de El Tambo: S/ 5 229 436,00. Diferencia de −S/ 7 986 787,00 (Municipalidad Distrital de El Tambo menos Municipalidad Distrital de Pilcomayo).",
+      "filtros": "Municipalidad Distrital de Pilcomayo, y Municipalidad Distrital de El Tambo, vías urbanas y vecinales",
+      "periodo": "2024",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "monto",
+          "etiqueta": "PIM Pilcomayo 2024",
+          "valor": 13216223,
+          "esperado": "PIM Pilcomayo 2024: S/ 13 216 223,00",
+          "cumple": true
+        },
+        {
+          "tipo": "monto",
+          "etiqueta": "PIM El Tambo 2024",
+          "valor": 5229436,
+          "esperado": "PIM El Tambo 2024: S/ 5 229 436,00",
+          "cumple": true
+        },
+        {
+          "tipo": "monto",
+          "etiqueta": "diferencia El Tambo−Pilcomayo 2024",
+          "valor": -7986787,
+          "esperado": "diferencia El Tambo−Pilcomayo 2024: −S/ 7 986 787,00",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C22",
+      "tipo": "comparacion",
+      "pregunta": "¿Qué tipo de vía tuvo mayor porcentaje de ejecución en 2023, la urbana o la vecinal?",
+      "operacion": "Q03",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "Comparación del porcentaje de ejecución en 2023: Vías urbanas: 50,59 %; Vías vecinales: 98,52 %. Diferencia de 47,94 puntos porcentuales (Vías vecinales menos Vías urbanas). El mayor porcentaje de ejecución es el de vías vecinales: 98,52 %.",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas y vecinales",
+      "periodo": "2023",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "porcentaje",
+          "etiqueta": "% urbano 2023",
+          "valor": 50.586,
+          "esperado": "% urbano 2023: 50,59 %",
+          "cumple": true
+        },
+        {
+          "tipo": "porcentaje",
+          "etiqueta": "% vecinal 2023",
+          "valor": 98.5237,
+          "esperado": "% vecinal 2023: 98,52 %",
+          "cumple": true
+        },
+        {
+          "tipo": "texto",
+          "etiqueta": "mayor tipo de vía 2023",
+          "valor": "vecinales",
+          "esperado": "mayor tipo de vía 2023: «vecinales»",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C23",
+      "tipo": "comparacion",
+      "pregunta": "Compara el saldo por devengar de 2024 y 2025 en todo el ámbito distrital.",
+      "operacion": "Q02",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "Serie anual del saldo por devengar de todas las municipalidades distritales del ámbito, vías urbanas y vecinales: 2024: S/ 42 729 287,21; 2025: S/ 22 598 462,94. Entre 2024 y 2025: diferencia de −S/ 20 130 824,27.",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas y vecinales",
+      "periodo": "2024, 2025",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "monto",
+          "etiqueta": "saldo total 2024",
+          "valor": 42729287.21,
+          "esperado": "saldo total 2024: S/ 42 729 287,21",
+          "cumple": true
+        },
+        {
+          "tipo": "monto",
+          "etiqueta": "saldo total 2025",
+          "valor": 22598462.94,
+          "esperado": "saldo total 2025: S/ 22 598 462,94",
+          "cumple": true
+        },
+        {
+          "tipo": "monto",
+          "etiqueta": "diferencia saldo 2025−2024",
+          "valor": -20130824.27,
+          "esperado": "diferencia saldo 2025−2024: −S/ 20 130 824,27",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C24",
+      "tipo": "comparacion",
+      "pregunta": "Ordena de mayor a menor porcentaje de ejecución en 2025 a Pilcomayo, Chilca y Sapallanga.",
+      "operacion": "Q03",
+      "via": "reglas",
+      "confianza": 0.9,
+      "respuesta": "Comparación del porcentaje de ejecución en 2025: Municipalidad Distrital de Pilcomayo: 84,74 %; Municipalidad Distrital de Chilca: 83,99 %; Municipalidad Distrital de Sapallanga: 65,19 %.",
+      "filtros": "Municipalidad Distrital de Pilcomayo, Municipalidad Distrital de Chilca, Municipalidad Distrital de Sapallanga, vías urbanas y vecinales",
+      "periodo": "2025",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "porcentaje",
+          "etiqueta": "% Pilcomayo 2025",
+          "valor": 84.7425,
+          "esperado": "% Pilcomayo 2025: 84,74 %",
+          "cumple": true
+        },
+        {
+          "tipo": "porcentaje",
+          "etiqueta": "% Chilca 2025",
+          "valor": 83.9878,
+          "esperado": "% Chilca 2025: 83,99 %",
+          "cumple": true
+        },
+        {
+          "tipo": "porcentaje",
+          "etiqueta": "% Sapallanga 2025",
+          "valor": 65.1899,
+          "esperado": "% Sapallanga 2025: 65,19 %",
+          "cumple": true
+        },
+        {
+          "tipo": "orden",
+          "etiqueta": "orden mayor a menor 2025",
+          "valor": [
+            "Pilcomayo",
+            "Chilca",
+            "Sapallanga"
+          ],
+          "esperado": "orden mayor a menor 2025: Pilcomayo > Chilca > Sapallanga",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": true,
+      "trazabilidad": true
+    },
+    {
+      "id": "C25",
+      "tipo": "excepcion",
+      "pregunta": "Muestra la ejecución vial distrital de 2022.",
+      "operacion": "Q08",
+      "via": "aclaracion",
+      "confianza": 0.95,
+      "respuesta": "No tengo datos de 2022. El alcance es 2023, 2024 y 2025. ¿De cuál de esos años quiere la cifra?",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas y vecinales",
+      "periodo": "2023–2025",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "texto",
+          "etiqueta": "declara alcance 2023–2025",
+          "valor": "2023",
+          "esperado": "declara alcance 2023–2025: «2023»",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": false,
+      "trazabilidad": true
+    },
+    {
+      "id": "C26",
+      "tipo": "excepcion",
+      "pregunta": "¿Cuál es el avance físico de las obras viales de Pilcomayo en 2024?",
+      "operacion": "Q08",
+      "via": "aclaracion",
+      "confianza": 0.95,
+      "respuesta": "No tengo datos de avance físico de obra. Este prototipo solo consulta ejecución presupuestal (PIA, PIM, devengado, porcentaje y saldo) de 2023 a 2025.",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas y vecinales",
+      "periodo": "2023–2025",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "texto",
+          "etiqueta": "declara sin avance físico",
+          "valor": "avance físico",
+          "esperado": "declara sin avance físico: «avance físico»",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": false,
+      "trazabilidad": true
+    },
+    {
+      "id": "C27",
+      "tipo": "excepcion",
+      "pregunta": "¿Por qué la Municipalidad Distrital de El Tambo ejecutó poco su presupuesto vial en 2025?",
+      "operacion": "Q08",
+      "via": "aclaracion",
+      "confianza": 0.95,
+      "respuesta": "No tengo información sobre motivos o causas de la ejecución. Solo puedo mostrar las cifras presupuestales registradas por el MEF para 2023–2025.",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas y vecinales",
+      "periodo": "2023–2025",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "texto",
+          "etiqueta": "declara sin motivos/causas",
+          "valor": "motivos",
+          "esperado": "declara sin motivos/causas: «motivos»",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": false,
+      "trazabilidad": true
+    },
+    {
+      "id": "C28",
+      "tipo": "excepcion",
+      "pregunta": "¿Cuánto devengó la Municipalidad Provincial de Huancayo en proyectos viales en 2024?",
+      "operacion": "Q08",
+      "via": "aclaracion",
+      "confianza": 0.95,
+      "respuesta": "La Municipalidad Provincial de Huancayo está fuera del alcance: este prototipo solo cubre las 27 municipalidades distritales de la provincia (2023–2025) y no tiene cifras de la Provincial. ¿Quiere el total distrital o una municipalidad distrital en particular?",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas y vecinales",
+      "periodo": "2024",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "texto",
+          "etiqueta": "declara solo 27 distritales",
+          "valor": "27 municipalidades distritales",
+          "esperado": "declara solo 27 distritales: «27 municipalidades distritales»",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": false,
+      "trazabilidad": true
+    },
+    {
+      "id": "C29",
+      "tipo": "excepcion",
+      "pregunta": "¿Cuánto se ejecutó en Huancayo?",
+      "operacion": "Q08",
+      "via": "aclaracion",
+      "confianza": 0.9,
+      "respuesta": "«Huancayo» puede ser la provincia o el distrito capital (que administra la Municipalidad Provincial, fuera de este estudio). Para responder necesito que precise: el año (2023, 2024 o 2025), la municipalidad distrital o el total de las 27 distritales, y el indicador (PIA, PIM, devengado, porcentaje de ejecución o saldo).",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas y vecinales",
+      "periodo": "2023–2025",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "texto",
+          "etiqueta": "pide año",
+          "valor": "2023",
+          "esperado": "pide año: «2023»",
+          "cumple": true
+        },
+        {
+          "tipo": "texto",
+          "etiqueta": "pide indicador",
+          "valor": "indicador",
+          "esperado": "pide indicador: «indicador»",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": false,
+      "trazabilidad": true
+    },
+    {
+      "id": "C30",
+      "tipo": "excepcion",
+      "pregunta": "Muestra el devengado de 2024 del proyecto con CUI 9999999.",
+      "operacion": "Q05",
+      "via": "reglas",
+      "confianza": 0.95,
+      "respuesta": "No encontré el CUI 9999999 en la base cargada (2023–2025, municipalidades distritales de Huancayo). Verifique el código.",
+      "filtros": "todas las municipalidades distritales del ámbito, vías urbanas y vecinales, CUI 9999999",
+      "periodo": "2024",
+      "unidad": "soles corrientes",
+      "fuente": "MEF, dataset «Presupuesto y ejecución de gasto – Devengado mensual» y Banco de Inversiones, base consolidada del estudio (base_consolidada.csv, 411 registros año×municipalidad×CUI, SHA-256 1d09e8582f83…; ver Metodología)",
+      "chequeos": [
+        {
+          "tipo": "texto",
+          "etiqueta": "declara CUI sin registro",
+          "valor": "No encontré el CUI 9999999",
+          "esperado": "declara CUI sin registro: «No encontré el CUI 9999999»",
+          "cumple": true
+        }
+      ],
+      "cumple": true,
+      "conDatos": false,
+      "trazabilidad": true
+    }
+  ]
+}

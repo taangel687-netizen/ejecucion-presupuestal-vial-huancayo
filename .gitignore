@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env.*.local
+!.env.example
+*.log
+.DS_Store
+next-env.d.ts
+*.tsbuildinfo
+# data/base_consolidada.csv SÍ va en Git: es el dataset real por defecto
+# (dato público del MEF; se actualiza con scripts/importar_base.py)

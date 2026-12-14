@@ -1,0 +1,13 @@
+anio,municipalidad,cui,nombre_proyecto,tipo_via,grupo_funcional,pia,pim,devengado
+2023,Pilcomayo,9000001,EJEMPLO - Mejoramiento de vía urbana de ejemplo,urbana,0074,500000,800000,640000
+2024,Pilcomayo,9000001,EJEMPLO - Mejoramiento de vía urbana de ejemplo,urbana,0074,300000,600000,570000
+2024,Pilcomayo,9000002,EJEMPLO - Camino vecinal de ejemplo,vecinal,0066,0,200000,50000
+2025,Pilcomayo,9000002,EJEMPLO - Camino vecinal de ejemplo,vecinal,0066,100000,0,0
+2023,El Tambo,9000003,EJEMPLO - Avenida de ejemplo,urbana,0074,1000000,1500000,900000
+2024,El Tambo,9000003,EJEMPLO - Avenida de ejemplo,urbana,0074,800000,1000000,950000
+2025,El Tambo,9000004,EJEMPLO - Camino vecinal de ejemplo,vecinal,0066,200000,400000,100000
+2023,Sicaya,9000005,EJEMPLO - Vía urbana de ejemplo,urbana,0074,100000,100000,100000
+2024,Sicaya,9000005,EJEMPLO - Vía urbana de ejemplo,urbana,0074,100000,300000,150000
+2025,Sapallanga,9000006,EJEMPLO - Camino vecinal de ejemplo,vecinal,0066,50000,50000,10000
+2024,Huayucachi,9000007,EJEMPLO - Vía urbana de ejemplo,urbana,0074,0,0,0
+2025,Chilca,9000008,EJEMPLO - Vía urbana de ejemplo,urbana,0074,600000,600000,540000
